@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const { spawnSync } = require("child_process");
 
 const codingRoutes = require("./routes/coding");
 const sessionRoutes = require("./routes/session");
@@ -44,6 +45,36 @@ app.use(express.json({ limit: "1mb" }));
 app.get("/", (req, res) => {
   res.json({
     message: "Interview Coach Backend is running."
+  });
+});
+
+// Reports which execution toolchains are actually available in this backend
+// container. This endpoint does not expose environment-variable values.
+function commandAvailable(command, args = []) {
+  try {
+    const result = spawnSync(command, args, {
+      stdio: "ignore",
+      timeout: 3000,
+      windowsHide: true
+    });
+    return !result.error && result.status === 0;
+  } catch {
+    return false;
+  }
+}
+
+app.get("/api/health/runtime", (req, res) => {
+  const runtimes = {
+    javaCompiler: commandAvailable(process.env.JAVA_COMPILER || "javac", ["-version"]),
+    javaRuntime: commandAvailable(process.env.JAVA_EXECUTABLE || "java", ["-version"]),
+    python: commandAvailable(process.env.PYTHON_EXECUTABLE || (process.platform === "win32" ? "py" : "python3"), ["--version"]),
+    cppCompiler: commandAvailable(process.env.CPP_COMPILER || "g++", ["--version"])
+  };
+
+  const ready = Object.values(runtimes).every(Boolean);
+  res.status(ready ? 200 : 503).json({
+    status: ready ? "ready" : "toolchain_missing",
+    runtimes
   });
 });
 
