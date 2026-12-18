@@ -48,12 +48,19 @@ async function runJava(
 
     compileArgs.push(...javaFiles);
 
+    // Give javac its own compile budget; the execution timeout should apply
+    // only after compilation succeeds.
+    const compileTimeout = Math.max(
+      Number(process.env.JAVA_COMPILE_TIMEOUT_MS) || 25000,
+      Number(timeout) || 12000
+    );
+
     const compilation = await runProcess(
       compiler,
       compileArgs,
       {
         cwd: workspace.directory,
-        timeout
+        timeout: compileTimeout
       }
     );
 
