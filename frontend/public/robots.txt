@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://crack-n-code.vercel.app/sitemap.xml
