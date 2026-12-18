@@ -30,9 +30,7 @@ async function runJava(
     );
 
     if (!javaFiles.length) {
-      throw new Error(
-        "At least one .java source file is required."
-      );
+      throw new Error("At least one .java source file is required.");
     }
 
     const classpath =
@@ -40,6 +38,8 @@ async function runJava(
       process.env.JAVA_CLASSPATH ||
       "";
 
+    const compiler = process.env.JAVA_COMPILER || "javac";
+    const javaExecutable = process.env.JAVA_EXECUTABLE || "java";
     const compileArgs = [];
 
     if (classpath) {
@@ -49,7 +49,7 @@ async function runJava(
     compileArgs.push(...javaFiles);
 
     const compilation = await runProcess(
-      "javac",
+      compiler,
       compileArgs,
       {
         cwd: workspace.directory,
@@ -58,20 +58,21 @@ async function runJava(
     );
 
     if (!compilation.success) {
+      const compilerMissing =
+        /Error code:\\s*ENOENT/i.test(compilation.error || "");
+
       return {
-        success: false,
-        output: compilation.output,
-        error:
-          compilation.error ||
-          "Java compilation failed.",
-        executionTime: compilation.executionTime
+        ...compilation,
+        error: compilerMissing
+          ? `Java compiler "${compiler}" is not installed in the backend runtime. Deploy the backend with backend/Dockerfile (OpenJDK 17) and redeploy the service.`
+          : compilation.error || "Java compilation failed."
       };
     }
 
     const mainClass = (
       options.mainClass ||
       path.basename(workspace.mainFile, ".java")
-    ).replace(/\.java$/i, "");
+    ).replace(/\\.java$/i, "");
 
     const runtimeClasspath = [
       workspace.directory,
@@ -80,8 +81,8 @@ async function runJava(
       .filter(Boolean)
       .join(path.delimiter);
 
-    return await runProcess(
-      "java",
+    const execution = await runProcess(
+      javaExecutable,
       ["-cp", runtimeClasspath, mainClass],
       {
         cwd: workspace.directory,
@@ -89,6 +90,18 @@ async function runJava(
         timeout
       }
     );
+
+    if (
+      !execution.success &&
+      /Error code:\\s*ENOENT/i.test(execution.error || "")
+    ) {
+      return {
+        ...execution,
+        error: `Java runtime "${javaExecutable}" is not installed in the backend environment. Deploy the backend with backend/Dockerfile (OpenJDK 17) and redeploy the service.`
+      };
+    }
+
+    return execution;
   } catch (error) {
     return {
       success: false,
