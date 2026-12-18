@@ -131,7 +131,9 @@ For the existing Render backend service:
 1. Open the service in the Render Dashboard and go to **Settings**.
 2. Under **Build**, choose **Edit** for **Source** and keep the same GitHub repository and `main` branch.
 3. Change the runtime to **Docker**.
-4. Set **Dockerfile Path** to `backend/Dockerfile` and **Docker Context** to `backend`.
+4. Set the Dockerfile path relative to the service's configured **Root Directory**:
+   - If the Root Directory is `backend`, use Dockerfile Path `Dockerfile` and Docker Context `.`.
+   - If the Root Directory is blank (repository root), use Dockerfile Path `backend/Dockerfile` and Docker Context `backend`.
 5. Keep the existing service environment variables, then deploy.
 
 Set the service health-check path to `/api/health/runtime`. After deployment, that endpoint reports whether the Java compiler/runtime, Python, and C++ compiler are available. It returns HTTP 503 if a required toolchain is missing.
