@@ -1,5 +1,6 @@
 
 const { spawn } = require("child_process");
+const os = require("os");
 
 const MAX_OUTPUT_BYTES = 1024 * 1024;
 
@@ -35,10 +36,37 @@ function runProcess(command, args = [], options = {}) {
       });
     };
 
+    // Do not pass backend secrets (database URLs, JWT secrets, API keys)
+    // into programs submitted by users. Keep only OS/runtime variables needed
+    // by Python, Java, C++ and Node.
+    const allowedEnvironmentKeys = [
+      "PATH",
+      "PATHEXT",
+      "SYSTEMROOT",
+      "WINDIR",
+      "JAVA_HOME",
+      "LANG",
+      "LC_ALL",
+      "TMP",
+      "TEMP",
+      "TMPDIR",
+      "TZ",
+      "PYTHONIOENCODING"
+    ];
+    const safeEnv = {};
+    for (const key of allowedEnvironmentKeys) {
+      if (typeof env?.[key] === "string") safeEnv[key] = env[key];
+    }
+    if (!safeEnv.PATH && process.env.PATH) safeEnv.PATH = process.env.PATH;
+    safeEnv.HOME = cwd || os.tmpdir();
+    safeEnv.TMPDIR = safeEnv.TMPDIR || cwd || os.tmpdir();
+    safeEnv.TMP = safeEnv.TMP || cwd || os.tmpdir();
+    safeEnv.TEMP = safeEnv.TEMP || cwd || os.tmpdir();
+
     try {
       child = spawn(command, args, {
         cwd,
-        env,
+        env: safeEnv,
         windowsHide: true,
         stdio: ["pipe", "pipe", "pipe"]
       });
