@@ -1,4 +1,3 @@
-
 const path = require("path");
 const fs = require("fs");
 
@@ -28,7 +27,6 @@ async function runCpp(
     );
 
     const compiler = process.env.CPP_COMPILER || "g++";
-
     const sourceFiles = workspace.files
       .filter(file => /\.(c|cc|cpp|cxx)$/i.test(file))
       .map(file =>
@@ -50,6 +48,7 @@ async function runCpp(
       ...sourceFiles,
       "-std=c++17",
       "-O2",
+      "-pipe",
       "-o",
       executable
     ];
@@ -72,17 +71,32 @@ async function runCpp(
       }
     }
 
+    // Compiling larger C++ translation units (especially those using
+    // bits/stdc++.h) can take longer than executing the final program.
+    // Keep a separate compile budget so a slow compiler does not consume
+    // the user's runtime budget.
+    const compileTimeout = Math.max(
+      Number(process.env.CPP_COMPILE_TIMEOUT_MS) || 25000,
+      Number(timeout) || 8000
+    );
+
     const compilation = await runProcess(
       compiler,
       compileArgs,
       {
         cwd: workspace.directory,
-        timeout
+        timeout: compileTimeout
       }
     );
 
     if (!compilation.success) {
-      return compilation;
+      const compilerMissing = /Error code:\s*ENOENT/i.test(compilation.error || "");
+      return {
+        ...compilation,
+        error: compilerMissing
+          ? `C++ compiler "${compiler}" is not installed in the backend runtime. Deploy the backend with the provided Dockerfile (build-essential/g++).`
+          : compilation.error || "C++ compilation failed."
+      };
     }
 
     if (!fs.existsSync(executable)) {
@@ -98,7 +112,6 @@ async function runCpp(
         timeout
       }
     );
-
   } catch (error) {
     return {
       success: false,
@@ -106,7 +119,6 @@ async function runCpp(
       error: error.message || "C++ execution failed.",
       executionTime: 0
     };
-
   } finally {
     if (workspace) {
       cleanupWorkspace(workspace.directory);
