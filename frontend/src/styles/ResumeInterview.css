@@ -1,0 +1,419 @@
+
+.resume-interview-page {
+  min-height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px;
+  background: #111214;
+  color: #f5f5f5;
+}
+
+.resume-interview-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.resume-interview-header {
+  margin-bottom: 14px;
+}
+
+.resume-interview-header h1 {
+  font-size: 23px;
+  line-height: 1.3;
+  font-weight: 750;
+  margin: 0 0 4px;
+  letter-spacing: -0.4px;
+}
+
+.resume-interview-header p {
+  color: #aaa;
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.resume-upload-card,
+.resume-interview-card {
+  background: #1b1b1b;
+  border: 1px solid #343434;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+}
+
+.resume-upload-card h3,
+.resume-interview-card h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.resume-upload-card p {
+  color: #aaa;
+  font-size: 13px;
+}
+
+.resume-upload-card input {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+  color: #eee;
+}
+
+.resume-primary-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  padding: 11px 17px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.resume-primary-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.resume-primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Interview rules */
+
+.interview-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid #343434;
+  border-bottom: 1px solid #343434;
+  margin-bottom: 22px;
+}
+
+.interview-rule {
+  min-width: 0;
+  min-height: 88px;
+  padding: 13px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  border-right: 1px solid #343434;
+}
+
+.interview-rule:last-child {
+  border-right: none;
+}
+
+.interview-rule-value {
+  display: block;
+  font-size: clamp(27px, 4vw, 40px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1.3px;
+  white-space: nowrap;
+  color: #f5f5f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.interview-rule-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #92929d;
+  white-space: nowrap;
+}
+
+/* Question progress */
+
+.interview-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: #b8b8c0;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  margin: 0 0 10px;
+}
+
+.interview-progress-track {
+  height: 6px;
+  width: 100%;
+  background: #333;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.interview-progress-fill {
+  height: 100%;
+  background: #3b82f6;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.interview-question {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.55;
+  margin: 0 0 10px;
+  color: #f5f5f5;
+  overflow-wrap: anywhere;
+}
+
+.interview-status {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 18px;
+}
+
+/* Timer */
+
+.interview-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 18px 0;
+}
+
+.interview-timer-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #92929d;
+  margin-bottom: 2px;
+}
+
+.interview-timer {
+  font-size: 38px;
+  line-height: 1.05;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.recording-indicator {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: #aaa;
+}
+
+.recording-indicator.active {
+  color: #f87171;
+}
+
+/* Transcript */
+
+.interview-transcript {
+  min-height: 110px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 13px;
+  border: 1px solid #383838;
+  border-radius: 8px;
+  background: #111;
+  color: #f5f5f5;
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.transcript-placeholder {
+  color: #777;
+}
+
+.interview-footnote {
+  color: #92929d;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+/* Progress cards */
+
+.interview-progress-card p {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.question-progress-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.question-dot {
+  flex: 1;
+  height: 6px;
+  min-width: 0;
+  border-radius: 20px;
+  background: #333;
+}
+
+.question-dot.completed {
+  background: #22c55e;
+}
+
+.question-dot.current {
+  background: #3b82f6;
+}
+
+/* Final report */
+
+.final-report h1 {
+  font-size: 44px;
+  margin: 10px 0;
+}
+
+.final-report p,
+.final-report li {
+  line-height: 1.6;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.final-report h3 {
+  margin-top: 24px;
+}
+
+.question-report {
+  padding: 15px 0;
+  border-top: 1px solid #383838;
+}
+
+.question-report p {
+  overflow-wrap: anywhere;
+}
+
+.question-report small {
+  color: #999;
+}
+
+.score-line {
+  margin: 14px 0;
+}
+
+.score-line-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.score-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 10px;
+  background: #333;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.resume-error {
+  color: #f87171;
+  font-size: 13px;
+}
+
+.resume-loading {
+  color: #facc15;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .resume-interview-page {
+    padding: 12px;
+  }
+
+  .resume-interview-card,
+  .resume-upload-card {
+    padding: 13px;
+  }
+
+  .interview-rule {
+    min-height: 75px;
+    padding: 10px 8px;
+  }
+
+  .interview-rule-value {
+    font-size: clamp(22px, 6vw, 32px);
+  }
+
+  .interview-rule-label {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .interview-question {
+    font-size: 15px;
+  }
+
+  .interview-timer {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 380px) {
+  .interview-rule {
+    padding: 8px 5px;
+  }
+
+  .interview-rule-label {
+    font-size: 7px;
+    letter-spacing: 0.5px;
+  }
+}
+
+
+/* Full-width Resume Interview layout */
+
+.resume-interview-page {
+  width: 100%;
+  max-width: none;
+  min-height: calc(100vh - 45px);
+  margin: 0;
+  padding: 24px 32px;
+  box-sizing: border-box;
+}
+
+.resume-interview-container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.resume-interview-page .card,
+.resume-interview-page .upload-card,
+.resume-interview-page .interview-card {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+/* Responsive spacing */
+@media (max-width: 768px) {
+  .resume-interview-page {
+    padding: 16px;
+  }
+}

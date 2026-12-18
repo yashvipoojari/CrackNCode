@@ -1,0 +1,471 @@
+
+/* ================================
+   ANALYTICS PAGE
+================================ */
+
+.analytics-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.analytics-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.analytics-page-header h1 {
+  margin: 0 0 7px;
+  font-size: 1.6rem;
+}
+
+.analytics-page-header p,
+.analytics-section-heading p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.analytics-refresh-button,
+.analytics-view-button {
+  padding: 10px 16px;
+  border: 1px solid;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.analytics-refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ================================
+   OVERVIEW: STATS LEFT + GRAPH RIGHT
+================================ */
+
+.analytics-overview {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.85fr) minmax(0, 2.15fr);
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 28px;
+}
+
+/* Stats stacked vertically on the left */
+
+.analytics-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.analytics-stat-card {
+  min-width: 0;
+  min-height: 105px;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.analytics-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #a855f7;
+}
+
+.analytics-stat-card span {
+  font-size: 0.85rem;
+  opacity: 0.78;
+  line-height: 1.4;
+}
+
+.analytics-stat-card strong {
+  font-size: 1.9rem;
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* ================================
+   PERFORMANCE GRAPH PANEL
+================================ */
+
+.analytics-panel {
+  min-width: 0;
+  min-height: 365px;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: 10px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.analytics-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.analytics-section-heading h2 {
+  margin: 0 0 7px;
+  font-size: 1.15rem;
+}
+
+.analytics-chart-wrap {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.analytics-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 275px;
+  min-width: 0;
+  overflow: visible;
+}
+
+.analytics-chart-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  opacity: 0.8;
+  padding: 8px 4px 0;
+}
+
+.analytics-empty-chart {
+  min-height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0.7;
+  font-size: 0.9rem;
+  padding: 20px;
+}
+
+/* ================================
+   INTERVIEW HISTORY
+================================ */
+
+.analytics-history-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.analytics-interview-card {
+  padding: 20px;
+  border: 1px solid;
+  border-radius: 10px;
+}
+
+.analytics-interview-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.analytics-interview-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.analytics-muted {
+  font-size: 0.82rem;
+  opacity: 0.7;
+  line-height: 1.6;
+}
+
+.analytics-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.analytics-status.completed {
+  color: #22a06b;
+  background: rgba(34, 160, 107, 0.12);
+}
+
+.analytics-status.incomplete {
+  color: #d69e36;
+  background: rgba(214, 158, 54, 0.12);
+}
+
+.analytics-interview-summary {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.analytics-interview-score {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.analytics-summary-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 7px;
+}
+
+.analytics-view-button {
+  margin-left: auto;
+  border: none;
+}
+
+/* ================================
+   EXPANDED INTERVIEW DETAILS
+================================ */
+
+.analytics-details {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.analytics-details h3 {
+  font-size: 1rem;
+  margin: 20px 0 12px;
+}
+
+.analytics-details h3:first-child {
+  margin-top: 0;
+}
+
+.analytics-report-summary {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  opacity: 0.85;
+}
+
+.analytics-score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.analytics-score-item {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.analytics-score-item span {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.analytics-score-item strong {
+  font-size: 1rem;
+}
+
+.analytics-feedback-block {
+  margin: 16px 0;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.analytics-feedback-block h4 {
+  margin-bottom: 6px;
+}
+
+.analytics-question-card {
+  padding: 18px;
+  margin-top: 14px;
+  border: 1px solid rgba(128, 128, 128, 0.22);
+  border-radius: 9px;
+}
+
+.analytics-question-number {
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  opacity: 0.65;
+}
+
+.analytics-question-card h4 {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 10px 0 16px;
+}
+
+.analytics-answer-label,
+.analytics-evaluation-heading {
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.analytics-answer-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  padding: 13px;
+  border-radius: 7px;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.analytics-evaluation {
+  margin-top: 18px;
+  font-size: 0.87rem;
+  line-height: 1.7;
+}
+
+.analytics-suggested-answer {
+  padding: 13px;
+  margin-top: 12px;
+  border-radius: 7px;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.analytics-suggested-answer p {
+  margin-bottom: 0;
+  white-space: pre-wrap;
+}
+
+/* ================================
+   EMPTY / ERROR STATES
+================================ */
+
+.analytics-empty {
+  padding: 30px;
+  text-align: center;
+  line-height: 1.7;
+  border: 1px solid;
+  border-radius: 10px;
+}
+
+.analytics-message {
+  padding: 30px 0;
+}
+
+.analytics-error {
+  padding: 14px;
+  border: 1px solid #dc6464;
+  border-radius: 8px;
+  color: #dc6464;
+  overflow-wrap: anywhere;
+}
+
+/* ================================
+   RESPONSIVE LAYOUT
+================================ */
+
+@media (max-width: 1000px) {
+  .analytics-overview {
+    grid-template-columns: minmax(210px, 0.8fr) minmax(0, 1.5fr);
+    gap: 14px;
+  }
+
+  .analytics-stat-card {
+    padding: 16px;
+  }
+
+  .analytics-stat-card strong {
+    font-size: 1.7rem;
+  }
+
+  .analytics-panel {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 750px) {
+  .analytics-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+
+  .analytics-stat-card {
+    min-height: 110px;
+  }
+
+  .analytics-panel {
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 600px) {
+  .analytics-page {
+    padding: 16px;
+  }
+
+  .analytics-page-header {
+    align-items: flex-start;
+  }
+
+  .analytics-page-header h1 {
+    font-size: 1.3rem;
+  }
+
+  .analytics-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-stat-card {
+    min-height: 90px;
+  }
+
+  .analytics-interview-summary {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .analytics-view-button {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .analytics-score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-interview-heading {
+    flex-direction: column;
+  }
+
+  .analytics-chart-legend {
+    font-size: 0.7rem;
+  }
+}

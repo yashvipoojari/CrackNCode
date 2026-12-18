@@ -1,0 +1,613 @@
+
+.dashboard-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 25px;
+  box-sizing: border-box;
+  color: #f4efff;
+  background: #100d16;
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.dashboard-heading h1 {
+  color: #fff;
+  font-size: 25px;
+  font-weight: 700;
+  margin: 0 0 5px;
+}
+
+.dashboard-heading p {
+  color: #9990a9;
+  font-size: 13px;
+  margin: 0;
+}
+
+.dashboard-top-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.05fr 0.85fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dash-card {
+  min-width: 0;
+  background: #211b2b;
+  border: 1px solid #30273d;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+.profile-card,
+.solved-card,
+.streak-card {
+  min-height: 170px;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.profile-avatar {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  color: #d8a0ff;
+}
+
+.profile-avatar svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.profile-skills {
+  margin-top: 20px;
+}
+
+.profile-skills > span {
+  display: block;
+  margin-bottom: 9px;
+  color: #b9aec7;
+  font-size: 12px;
+}
+
+.empty-skill-tags {
+  display: flex;
+  gap: 9px;
+}
+
+.empty-skill-tags span {
+  min-width: 65px;
+  height: 19px;
+  border-radius: 20px;
+  background: #60438c;
+}
+
+.profile-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.empty-line {
+  width: 125px;
+  height: 10px;
+  background: #393044;
+  border-radius: 10px;
+}
+
+.empty-line.short {
+  width: 85px;
+}
+
+.empty-pill {
+  width: 90px;
+  height: 17px;
+  background: #60438c;
+  border-radius: 20px;
+}
+
+.solved-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 23px;
+}
+
+.solved-ring {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: #393044;
+}
+
+.solved-ring::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background: #211b2b;
+  border-radius: 50%;
+}
+
+.empty-ring div {
+  position: relative;
+  width: 35px;
+  height: 35px;
+  border: 2px solid #51405e;
+  border-radius: 50%;
+}
+
+.difficulty-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.difficulty-stats p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.difficulty-stats p i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.easy {
+  color: #44d9a3;
+}
+
+.easy i {
+  background: #44d9a3;
+}
+
+.medium {
+  color: #ffcf4d;
+}
+
+.medium i {
+  background: #ffcf4d;
+}
+
+.hard {
+  color: #f05ba9;
+}
+
+.hard i {
+  background: #f05ba9;
+}
+
+.solved-label {
+  color: #e9e4ef;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.streak-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card-eyebrow {
+  color: #aaa0b8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.empty-streak {
+  height: 28px;
+  width: 110px;
+  background: #393044;
+  border-radius: 7px;
+  margin: 18px 0;
+}
+
+.streak-card > p {
+  color: #c181ff;
+  font-size: 13px;
+  margin: 0;
+}
+
+.dashboard-middle-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 0.95fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.activity-card,
+.performance-card {
+  min-height: 205px;
+}
+
+.card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-heading h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f4efff;
+  margin: 0;
+}
+
+.heading-icon {
+  color: #bd79ff;
+  font-size: 19px;
+  margin-right: 7px;
+}
+
+.activity-chart {
+  height: 122px;
+  position: relative;
+  margin-top: 12px;
+  padding: 0 10px;
+}
+
+.chart-grid-lines {
+  position: absolute;
+  inset: 0 0 19px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.chart-grid-lines span {
+  height: 1px;
+  background: #393044;
+}
+
+.empty-performance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.empty-performance-label {
+  color: #aaa0b8;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.performance-chart {
+  min-width: 0;
+  flex: 1;
+}
+
+.performance-chart svg {
+  display: block;
+  width: 100%;
+  height: 90px;
+}
+
+.week-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #a99fb4;
+  font-size: 9px;
+}
+
+.lower-grid {
+  grid-template-columns: 1.55fr 0.95fr;
+}
+
+.skill-card,
+.recent-card {
+  min-height: 165px;
+}
+
+.view-details {
+  color: #c17bff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 19px;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 125px minmax(40px, 1fr) 36px;
+  align-items: center;
+  gap: 12px;
+}
+
+.skill-name {
+  color: #c5bbd0;
+  font-size: 11px;
+}
+
+.skill-progress-track {
+  height: 8px;
+  background: #3b3048;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.skill-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #9a4de8, #c05cff);
+}
+
+.empty-fill {
+  width: 0 !important;
+}
+
+.skill-value {
+  color: #c18aff;
+  font-size: 11px;
+  text-align: right;
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 17px;
+}
+
+.recent-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.recent-session > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.recent-session strong {
+  color: #eee8f5;
+  font-size: 11px;
+}
+
+.recent-session > div span {
+  color: #a99fb4;
+  font-size: 9px;
+}
+
+.empty-recent-list .recent-session {
+  min-height: 27px;
+  border-bottom: 1px solid #393044;
+}
+
+.empty-recent-list .recent-session strong,
+.empty-recent-list .recent-session span {
+  visibility: hidden;
+}
+
+.weekly-card {
+  min-height: 130px;
+  margin-bottom: 15px;
+}
+
+.week-pill {
+  color: #d5a0ff;
+  background: rgba(164, 91, 255, 0.15);
+  padding: 8px 13px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.weekly-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 15px 10px 12px;
+}
+
+.weekly-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weekly-stats strong {
+  color: #fff;
+  font-size: 23px;
+}
+
+.weekly-stats span {
+  color: #b6aabd;
+  font-size: 10px;
+}
+
+.weekly-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #c6b8d2;
+  font-size: 10px;
+  margin: 0 10px 5px;
+}
+
+.weekly-progress-track {
+  height: 6px;
+  background: #3b3048;
+  border-radius: 20px;
+  margin: 0 10px;
+  overflow: hidden;
+}
+
+.weekly-progress-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #9d4ce8, #d05cff);
+  border-radius: 20px;
+}
+
+/* LIGHT THEME */
+
+.dashboard-page[data-theme="light"] {
+  background: #f5f3fa;
+  color: #282034;
+}
+
+.dashboard-page[data-theme="light"] .dash-card {
+  background: #ffffff;
+  border-color: #e6e0ef;
+  box-shadow: 0 4px 15px rgba(50, 35, 75, 0.05);
+}
+
+.dashboard-page[data-theme="light"] .dashboard-heading h1,
+.dashboard-page[data-theme="light"] .card-heading h3,
+.dashboard-page[data-theme="light"] .streak-card h2,
+.dashboard-page[data-theme="light"] .weekly-stats strong,
+.dashboard-page[data-theme="light"] .solved-label {
+  color: #282034;
+}
+
+.dashboard-page[data-theme="light"] .dashboard-heading p,
+.dashboard-page[data-theme="light"] .profile-skills > span,
+.dashboard-page[data-theme="light"] .card-eyebrow,
+.dashboard-page[data-theme="light"] .skill-name,
+.dashboard-page[data-theme="light"] .recent-session strong,
+.dashboard-page[data-theme="light"] .weekly-stats span,
+.dashboard-page[data-theme="light"] .empty-performance-label {
+  color: #746b80;
+}
+
+.dashboard-page[data-theme="light"] .solved-ring {
+  background: #eee8f4;
+}
+
+.dashboard-page[data-theme="light"] .solved-ring::before {
+  background: #ffffff;
+}
+
+.dashboard-page[data-theme="light"] .empty-ring div {
+  border-color: #ded3e9;
+}
+
+.dashboard-page[data-theme="light"] .chart-grid-lines span {
+  background: #eee8f4;
+}
+
+.dashboard-page[data-theme="light"] .week-labels,
+.dashboard-page[data-theme="light"] .recent-session > div span {
+  color: #898094;
+}
+
+.dashboard-page[data-theme="light"] .skill-progress-track,
+.dashboard-page[data-theme="light"] .weekly-progress-track {
+  background: #eee8f4;
+}
+
+.dashboard-page[data-theme="light"] .empty-line,
+.dashboard-page[data-theme="light"] .empty-streak {
+  background: #eee8f4;
+}
+
+.dashboard-page[data-theme="light"] .empty-skill-tags span,
+.dashboard-page[data-theme="light"] .empty-pill {
+  background: #e9def8;
+}
+
+.dashboard-page[data-theme="light"] .empty-recent-list .recent-session {
+  border-color: #eee8f4;
+}
+
+.dashboard-page[data-theme="light"] .performance-chart svg line {
+  stroke: #eee8f4;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+  .dashboard-top-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .streak-card {
+    grid-column: span 2;
+    min-height: 130px;
+  }
+
+  .dashboard-middle-grid,
+  .lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .dashboard-page {
+    padding: 15px;
+  }
+
+  .dashboard-top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .streak-card {
+    grid-column: auto;
+  }
+
+  .solved-card {
+    justify-content: space-evenly;
+  }
+
+  .skill-row {
+    grid-template-columns: 105px minmax(30px, 1fr) 35px;
+    gap: 8px;
+  }
+
+  .dash-card {
+    padding: 16px;
+  }
+
+  .weekly-stats {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .weekly-stats strong {
+    font-size: 19px;
+  }
+}
+
+/* Live dashboard data */
+.dash-live{font-size:11px;color:#44d9a3;display:flex;align-items:center;gap:7px}.dash-live i{width:7px;height:7px;border-radius:50%;background:#44d9a3;box-shadow:0 0 8px #44d9a3}
+.dash-initials{border:2px solid #d8a0ff;border-radius:50%;display:grid;place-items:center;font-size:25px;font-weight:700}
+.profile-details{display:flex;flex-direction:column;gap:5px;min-width:0}.profile-details strong{font-size:15px;color:#fff}.profile-details span,.profile-details small{font-size:11px;color:#aaa0b8;overflow-wrap:anywhere}
+.profile-skill-tags{display:flex;gap:7px;flex-wrap:wrap}.profile-skill-tags span{background:#60438c;color:#f4efff;padding:5px 9px;border-radius:20px;font-size:10px}
+.ring-total{position:relative;z-index:1;color:#fff;font-size:25px;font-weight:800}.streak-number{font-size:32px;color:#fff;margin:13px 0}.streak-number small{font-size:13px;color:#aaa0b8;font-weight:500}
+.chart-legend{font-size:10px;color:#aaa0b8}.activity-bars{height:140px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:14px;align-items:end}.activity-day{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;color:#aaa0b8}.activity-day small{font-size:10px}.activity-day b{font-size:9px;font-weight:500}.bar-pair{height:105px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid #393044}.attempt-bar,.solved-bar{width:13px;min-height:3px;border-radius:4px 4px 0 0;background:#7750a8}.solved-bar{background:#44d9a3}.performance-subtitle{font-size:11px;color:#aaa0b8;margin:18px 0 12px}.difficulty-score-list{display:flex;flex-direction:column;gap:15px}.difficulty-score{display:grid;grid-template-columns:58px 1fr 40px;align-items:center;gap:9px;font-size:11px;color:#c9bfd5}.difficulty-score b{text-align:right}.easy-fill{background:#44d9a3!important}.medium-fill{background:#ffcf4d!important}.hard-fill{background:#f05ba9!important}.skill-progress-fill{height:100%;border-radius:20px;background:#a66be0;transition:width .25s}.skill-footnote{font-size:10px;line-height:1.5;color:#8f849d;margin-top:16px}.recent-list{margin-top:15px}.recent-session{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #393044}.recent-session>div{display:flex;flex-direction:column;gap:5px}.recent-session strong{font-size:12px}.recent-session span,.recent-session>b{font-size:10px;color:#aaa0b8}.empty-message{font-size:11px;color:#91869d}.goal-entry{display:flex;gap:8px;margin:18px 0 8px}.goal-entry input{flex:1;min-width:0;background:#17121e;border:1px solid #49395a;color:#f4efff;border-radius:7px;padding:10px 12px;outline:none}.goal-entry button{border:0;border-radius:7px;background:#60438c;color:#fff;padding:0 15px;font-weight:600;cursor:pointer}.goal-entry button:disabled{opacity:.45;cursor:not-allowed}.goal-list{display:flex;flex-direction:column;gap:5px;margin:8px 0 16px}.goal-item{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #393044}.goal-item label{display:flex;align-items:center;gap:9px;font-size:12px;min-width:0}.goal-item input{accent-color:#a66be0}.goal-item label span{overflow-wrap:anywhere}.goal-item .goal-done{text-decoration:line-through;color:#82778e}.goal-item>button{border:0;background:transparent;color:#a99ab7;font-size:18px;cursor:pointer}.weekly-progress-heading{display:flex;justify-content:space-between;align-items:center}.dash-error{color:#f87171;font-size:12px}
+.dashboard-page[data-theme="light"] .profile-details strong,.dashboard-page[data-theme="light"] .ring-total,.dashboard-page[data-theme="light"] .streak-number{color:#211b2b}.dashboard-page[data-theme="light"] .goal-entry input{background:#fff;color:#211b2b}.dashboard-page[data-theme="light"] .activity-day{color:#746b80}
+@media(max-width:650px){.activity-bars{gap:5px}.attempt-bar,.solved-bar{width:9px}.goal-entry{flex-direction:column}.goal-entry button{padding:10px}}

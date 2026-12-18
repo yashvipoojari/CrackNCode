@@ -1,0 +1,2960 @@
+{
+  "two-sum": [
+    {
+      "input": "2 7 11 15\n9",
+      "expectedOutput": "[0, 1]"
+    },
+    {
+      "input": "3 2 4\n6",
+      "expectedOutput": "[1, 2]"
+    },
+    {
+      "input": "3 3\n6",
+      "expectedOutput": "[0, 1]"
+    }
+  ],
+  "reverse-string": [
+    {
+      "input": "hello",
+      "expectedOutput": "olleh"
+    },
+    {
+      "input": "interview",
+      "expectedOutput": "weivretni"
+    },
+    {
+      "input": "a",
+      "expectedOutput": "a"
+    }
+  ],
+  "valid-palindrome": [
+    {
+      "input": "A man, a plan, a canal: Panama",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "race a car",
+      "expectedOutput": "false"
+    },
+    {
+      "input": " ",
+      "expectedOutput": "true"
+    }
+  ],
+  "contains-duplicate": [
+    {
+      "input": "1 2 3 1",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 2 3 4",
+      "expectedOutput": "false"
+    }
+  ],
+  "maximum-subarray": [
+    {
+      "input": "-2 1 -3 4 -1 2 1 -5 4",
+      "expectedOutput": "6"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "1"
+    }
+  ],
+  "best-time-buy-sell-stock": [
+    {
+      "input": "7 1 5 3 6 4",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "7 6 4 3 1",
+      "expectedOutput": "0"
+    }
+  ],
+  "move-zeroes": [
+    {
+      "input": "0 1 0 3 12",
+      "expectedOutput": "[1, 3, 12, 0, 0]"
+    },
+    {
+      "input": "0",
+      "expectedOutput": "[0]"
+    }
+  ],
+  "majority-element": [
+    {
+      "input": "3 2 3",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "2 2 1 1 1 2 2",
+      "expectedOutput": "2"
+    }
+  ],
+  "remove-duplicates-sorted": [
+    {
+      "input": "1 1 2",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "0 0 1 1 1 2 2 3 3 4",
+      "expectedOutput": "5"
+    }
+  ],
+  "product-except-self": [
+    {
+      "input": "1 2 3 4",
+      "expectedOutput": "[24, 12, 8, 6]"
+    },
+    {
+      "input": "-1 1 0 -3 3",
+      "expectedOutput": "[0, 0, 9, 0, 0]"
+    }
+  ],
+  "merge-sorted-array": [
+    {
+      "input": "1 2 3 0 0 0\n3\n2 5 6\n3",
+      "expectedOutput": "[1, 2, 2, 3, 5, 6]"
+    },
+    {
+      "input": "1\n1\n\n0",
+      "expectedOutput": "[1]"
+    }
+  ],
+  "rotate-array": [
+    {
+      "input": "1 2 3 4 5 6 7\n3",
+      "expectedOutput": "[5, 6, 7, 1, 2, 3, 4]"
+    },
+    {
+      "input": "-1 -100 3 99\n2",
+      "expectedOutput": "[3, 99, -1, -100]"
+    }
+  ],
+  "intersection-arrays": [
+    {
+      "input": "1 2 2 1\n2 2",
+      "expectedOutput": "[2]"
+    },
+    {
+      "input": "4 9 5\n9 4 9 8 4",
+      "expectedOutput": "[4, 9]"
+    }
+  ],
+  "missing-number": [
+    {
+      "input": "3 0 1",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "0 1",
+      "expectedOutput": "2"
+    }
+  ],
+  "running-sum": [
+    {
+      "input": "1 2 3 4",
+      "expectedOutput": "[1, 3, 6, 10]"
+    },
+    {
+      "input": "1 1 1 1 1",
+      "expectedOutput": "[1, 2, 3, 4, 5]"
+    }
+  ],
+  "valid-anagram": [
+    {
+      "input": "anagram\nnagaram",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "rat\ncar",
+      "expectedOutput": "false"
+    }
+  ],
+  "first-unique-character": [
+    {
+      "input": "leetcode",
+      "expectedOutput": "0"
+    },
+    {
+      "input": "loveleetcode",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "aabb",
+      "expectedOutput": "-1"
+    }
+  ],
+  "longest-common-prefix": [
+    {
+      "input": "flower\nflow\nflight",
+      "expectedOutput": "fl"
+    },
+    {
+      "input": "dog\nracecar\ncar",
+      "expectedOutput": ""
+    }
+  ],
+  "valid-parentheses": [
+    {
+      "input": "()",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "([)]",
+      "expectedOutput": "false"
+    },
+    {
+      "input": "{[]}",
+      "expectedOutput": "true"
+    }
+  ],
+  "binary-search": [
+    {
+      "input": "-1 0 3 5 9 12\n9",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "-1 0 3 5 9 12\n2",
+      "expectedOutput": "-1"
+    }
+  ],
+  "sqrtx": [
+    {
+      "input": "4",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "8",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "0",
+      "expectedOutput": "0"
+    }
+  ],
+  "climbing-stairs": [
+    {
+      "input": "2",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "3",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "5",
+      "expectedOutput": "8"
+    }
+  ],
+  "fibonacci-number": [
+    {
+      "input": "2",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "4",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "10",
+      "expectedOutput": "55"
+    }
+  ],
+  "single-number": [
+    {
+      "input": "2 2 1",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "4 1 2 1 2",
+      "expectedOutput": "4"
+    }
+  ],
+  "plus-one": [
+    {
+      "input": "1 2 3",
+      "expectedOutput": "[1, 2, 4]"
+    },
+    {
+      "input": "9 9",
+      "expectedOutput": "[1, 0, 0]"
+    }
+  ],
+  "two-sum-ii": [
+    {
+      "input": "2 7 11 15\n9",
+      "expectedOutput": "[1, 2]"
+    },
+    {
+      "input": "2 3 4\n6",
+      "expectedOutput": "[1, 3]"
+    }
+  ],
+  "three-sum": [
+    {
+      "input": "-1 0 1 2 -1 -4",
+      "expectedOutput": "[[-1, -1, 2], [-1, 0, 1]]"
+    },
+    {
+      "input": "0 1 1",
+      "expectedOutput": "[]"
+    }
+  ],
+  "container-most-water": [
+    {
+      "input": "1 8 6 2 5 4 8 3 7",
+      "expectedOutput": "49"
+    },
+    {
+      "input": "1 1",
+      "expectedOutput": "1"
+    }
+  ],
+  "remove-element": [
+    {
+      "input": "3 2 2 3\n3",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "0 1 2 2 3 0 4 2\n2",
+      "expectedOutput": "5"
+    }
+  ],
+  "sort-colors": [
+    {
+      "input": "2 0 2 1 1 0",
+      "expectedOutput": "[0, 0, 1, 1, 2, 2]"
+    },
+    {
+      "input": "2 0 1",
+      "expectedOutput": "[0, 1, 2]"
+    }
+  ],
+  "subarray-sum-equals-k": [
+    {
+      "input": "1 1 1\n2",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "1 2 3\n3",
+      "expectedOutput": "2"
+    }
+  ],
+  "longest-consecutive-sequence": [
+    {
+      "input": "100 4 200 1 3 2",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "0 3 7 2 5 8 4 6 0 1",
+      "expectedOutput": "9"
+    }
+  ],
+  "find-pivot-index": [
+    {
+      "input": "1 7 3 6 5 6",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 2 3",
+      "expectedOutput": "-1"
+    }
+  ],
+  "find-duplicate-number": [
+    {
+      "input": "1 3 4 2 2",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "3 1 3 4 2",
+      "expectedOutput": "3"
+    }
+  ],
+  "maximum-product-subarray": [
+    {
+      "input": "2 3 -2 4",
+      "expectedOutput": "6"
+    },
+    {
+      "input": "-2 0 -1",
+      "expectedOutput": "0"
+    }
+  ],
+  "length-of-last-word": [
+    {
+      "input": "Hello World",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "fly me to the moon",
+      "expectedOutput": "4"
+    }
+  ],
+  "longest-substring-without-repeating": [
+    {
+      "input": "abcabcbb",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "bbbbb",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "pwwkew",
+      "expectedOutput": "3"
+    }
+  ],
+  "minimum-size-subarray-sum": [
+    {
+      "input": "7\n2 3 1 2 4 3",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "4\n1 4 4",
+      "expectedOutput": "1"
+    }
+  ],
+  "permutation-in-string": [
+    {
+      "input": "ab\neidbaooo",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "ab\neidboaoo",
+      "expectedOutput": "false"
+    }
+  ],
+  "find-all-anagrams": [
+    {
+      "input": "cbaebabacd\nabc",
+      "expectedOutput": "[0, 6]"
+    },
+    {
+      "input": "abab\nab",
+      "expectedOutput": "[0, 1, 2]"
+    }
+  ],
+  "character-replacement": [
+    {
+      "input": "ABAB\n2",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "AABABBA\n1",
+      "expectedOutput": "4"
+    }
+  ],
+  "search-insert-position": [
+    {
+      "input": "1 3 5 6\n5",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "1 3 5 6\n2",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1 3 5 6\n7",
+      "expectedOutput": "4"
+    }
+  ],
+  "find-first-last-position": [
+    {
+      "input": "5 7 7 8 8 10\n8",
+      "expectedOutput": "[3, 4]"
+    },
+    {
+      "input": "5 7 7 8 8 10\n6",
+      "expectedOutput": "[-1, -1]"
+    }
+  ],
+  "search-rotated-array": [
+    {
+      "input": "4 5 6 7 0 1 2\n0",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "4 5 6 7 0 1 2\n3",
+      "expectedOutput": "-1"
+    }
+  ],
+  "find-minimum-rotated-array": [
+    {
+      "input": "3 4 5 1 2",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "4 5 6 7 0 1 2",
+      "expectedOutput": "0"
+    }
+  ],
+  "peak-element": [
+    {
+      "input": "1 2 3 1",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "1 2 1",
+      "expectedOutput": "1"
+    }
+  ],
+  "valid-perfect-square": [
+    {
+      "input": "16",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "14",
+      "expectedOutput": "false"
+    }
+  ],
+  "search-matrix": [
+    {
+      "input": "1 3 5\n7 9 11\n9",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 3 5\n7 9 11\n6",
+      "expectedOutput": "false"
+    }
+  ],
+  "reverse-linked-list": [
+    {
+      "input": "1 2 3 4 5",
+      "expectedOutput": "[5, 4, 3, 2, 1]"
+    },
+    {
+      "input": "1 2",
+      "expectedOutput": "[2, 1]"
+    }
+  ],
+  "merge-two-sorted-lists": [
+    {
+      "input": "1 2 4\n1 3 4",
+      "expectedOutput": "[1, 1, 2, 3, 4, 4]"
+    },
+    {
+      "input": "\n",
+      "expectedOutput": "[]"
+    }
+  ],
+  "linked-list-cycle": [
+    {
+      "input": "3 2 0 -4\n1",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 2\n-1",
+      "expectedOutput": "false"
+    }
+  ],
+  "middle-linked-list": [
+    {
+      "input": "1 2 3 4 5",
+      "expectedOutput": "[3, 4, 5]"
+    },
+    {
+      "input": "1 2 3 4 5 6",
+      "expectedOutput": "[4, 5, 6]"
+    }
+  ],
+  "remove-nth-node": [
+    {
+      "input": "1 2 3 4 5\n2",
+      "expectedOutput": "[1, 2, 3, 5]"
+    },
+    {
+      "input": "1\n1",
+      "expectedOutput": "[]"
+    }
+  ],
+  "palindrome-linked-list": [
+    {
+      "input": "1 2 2 1",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 2",
+      "expectedOutput": "false"
+    }
+  ],
+  "intersection-linked-lists": [
+    {
+      "input": "4 1 8 4 5\n5 6 1 8 4 5",
+      "expectedOutput": "8"
+    },
+    {
+      "input": "2 6 4\n1 5",
+      "expectedOutput": "null"
+    }
+  ],
+  "add-two-numbers": [
+    {
+      "input": "2 4 3\n5 6 4",
+      "expectedOutput": "[7, 0, 8]"
+    },
+    {
+      "input": "0\n0",
+      "expectedOutput": "[0]"
+    }
+  ],
+  "reorder-list": [
+    {
+      "input": "1 2 3 4",
+      "expectedOutput": "[1, 4, 2, 3]"
+    },
+    {
+      "input": "1 2 3 4 5",
+      "expectedOutput": "[1, 5, 2, 4, 3]"
+    }
+  ],
+  "swap-nodes-pairs": [
+    {
+      "input": "1 2 3 4",
+      "expectedOutput": "[2, 1, 4, 3]"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "[1]"
+    }
+  ],
+  "remove-duplicates-list": [
+    {
+      "input": "1 1 2",
+      "expectedOutput": "[1, 2]"
+    },
+    {
+      "input": "1 1 2 3 3",
+      "expectedOutput": "[1, 2, 3]"
+    }
+  ],
+  "reverse-linked-list-ii": [
+    {
+      "input": "1 2 3 4 5\n2 4",
+      "expectedOutput": "[1, 4, 3, 2, 5]"
+    },
+    {
+      "input": "5\n1 1",
+      "expectedOutput": "[5]"
+    }
+  ],
+  "valid-palindrome-ii": [
+    {
+      "input": "aba",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "abca",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "abc",
+      "expectedOutput": "false"
+    }
+  ],
+  "group-anagrams": [
+    {
+      "input": "eat tea tan ate nat bat",
+      "expectedOutput": "[[\"bat\"],[\"nat\",\"tan\"],[\"ate\",\"eat\",\"tea\"]]"
+    },
+    {
+      "input": "\"\"",
+      "expectedOutput": "[[\"\"]]"
+    }
+  ],
+  "longest-palindromic-substring": [
+    {
+      "input": "babad",
+      "expectedOutput": "bab"
+    },
+    {
+      "input": "cbbd",
+      "expectedOutput": "bb"
+    }
+  ],
+  "string-compression": [
+    {
+      "input": "a a b b c c c",
+      "expectedOutput": "6"
+    },
+    {
+      "input": "a",
+      "expectedOutput": "1"
+    }
+  ],
+  "zigzag-conversion": [
+    {
+      "input": "PAYPALISHIRING\n3",
+      "expectedOutput": "PAHNAPLSIIGYIR"
+    },
+    {
+      "input": "PAYPALISHIRING\n4",
+      "expectedOutput": "PINALSIGYAHRPI"
+    }
+  ],
+  "count-and-say": [
+    {
+      "input": "1",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "4",
+      "expectedOutput": "1211"
+    }
+  ],
+  "roman-to-integer": [
+    {
+      "input": "III",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "MCMXCIV",
+      "expectedOutput": "1994"
+    }
+  ],
+  "integer-to-roman": [
+    {
+      "input": "3",
+      "expectedOutput": "III"
+    },
+    {
+      "input": "1994",
+      "expectedOutput": "MCMXCIV"
+    }
+  ],
+  "implement-strstr": [
+    {
+      "input": "sadbutsad\nsad",
+      "expectedOutput": "0"
+    },
+    {
+      "input": "leetcode\nleeto",
+      "expectedOutput": "-1"
+    }
+  ],
+  "is-subsequence": [
+    {
+      "input": "abc\nahbgdc",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "axc\nahbgdc",
+      "expectedOutput": "false"
+    }
+  ],
+  "decode-string": [
+    {
+      "input": "3[a]2[bc]",
+      "expectedOutput": "aaabcbc"
+    },
+    {
+      "input": "3[a2[c]]",
+      "expectedOutput": "accaccacc"
+    }
+  ],
+  "daily-temperatures": [
+    {
+      "input": "73 74 75 71 69 72 76 73",
+      "expectedOutput": "[1, 1, 4, 2, 1, 1, 0, 0]"
+    },
+    {
+      "input": "30 40 50 60",
+      "expectedOutput": "[1, 1, 1, 0]"
+    }
+  ],
+  "next-greater-element": [
+    {
+      "input": "4 1 2\n1 3 4 2",
+      "expectedOutput": "[-1, 3, -1]"
+    },
+    {
+      "input": "2 4\n1 2 3 4",
+      "expectedOutput": "[3, -1]"
+    }
+  ],
+  "evaluate-reverse-polish": [
+    {
+      "input": "2 1 + 3 *",
+      "expectedOutput": "9"
+    },
+    {
+      "input": "4 13 5 / +",
+      "expectedOutput": "6"
+    }
+  ],
+  "min-stack": [
+    {
+      "input": "push -2\npush 0\npush -3\ngetMin\npop\ntop\ngetMin",
+      "expectedOutput": "[-3, 0, -2]"
+    }
+  ],
+  "largest-rectangle-histogram": [
+    {
+      "input": "2 1 5 6 2 3",
+      "expectedOutput": "10"
+    },
+    {
+      "input": "2 4",
+      "expectedOutput": "4"
+    }
+  ],
+  "sliding-window-maximum": [
+    {
+      "input": "1 3 -1 -3 5 3 6 7\n3",
+      "expectedOutput": "[3, 3, 5, 5, 6, 7]"
+    }
+  ],
+  "implement-queue-stacks": [
+    {
+      "input": "push 1\npush 2\npeek\npop\nempty",
+      "expectedOutput": "[1, 1, false]"
+    }
+  ],
+  "implement-stack-queues": [
+    {
+      "input": "push 1\npush 2\ntop\npop\nempty",
+      "expectedOutput": "[2, 2, false]"
+    }
+  ],
+  "asteroid-collision": [
+    {
+      "input": "5 10 -5",
+      "expectedOutput": "[5, 10]"
+    },
+    {
+      "input": "8 -8",
+      "expectedOutput": "[]"
+    }
+  ],
+  "remove-k-digits": [
+    {
+      "input": "1432219\n3",
+      "expectedOutput": "1219"
+    },
+    {
+      "input": "10200\n1",
+      "expectedOutput": "200"
+    }
+  ],
+  "simplify-path": [
+    {
+      "input": "/home//foo/",
+      "expectedOutput": "/home/foo"
+    },
+    {
+      "input": "/a/./b/../../c/",
+      "expectedOutput": "/c"
+    }
+  ],
+  "online-stock-span": [
+    {
+      "input": "100 80 60 70 60 75 85",
+      "expectedOutput": "[1, 1, 1, 2, 1, 4, 6]"
+    }
+  ],
+  "implement-trie": [
+    {
+      "input": "insert apple\nsearch apple\nsearch app\nstartsWith app",
+      "expectedOutput": "[null, true, false, true]"
+    }
+  ],
+  "design-add-search-words": [
+    {
+      "input": "add bad\nadd dad\nsearch pad\nsearch bad\nsearch .ad",
+      "expectedOutput": "[null, null, false, true, true]"
+    }
+  ],
+  "top-k-frequent-elements": [
+    {
+      "input": "1 1 1 2 2 3\n2",
+      "expectedOutput": "[1, 2]"
+    }
+  ],
+  "kth-largest-element": [
+    {
+      "input": "3 2 1 5 6 4\n2",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "3 2 3 1 2 4 5 5 6\n4",
+      "expectedOutput": "4"
+    }
+  ],
+  "k-closest-points": [
+    {
+      "input": "1 3\n-2 2\n1",
+      "expectedOutput": "[[-2, 2]]"
+    }
+  ],
+  "merge-k-sorted-lists": [
+    {
+      "input": "1 4 5\n1 3 4\n2 6",
+      "expectedOutput": "[1, 1, 2, 3, 4, 4, 5, 6]"
+    }
+  ],
+  "task-scheduler": [
+    {
+      "input": "A A A B B B\n2",
+      "expectedOutput": "8"
+    }
+  ],
+  "last-stone-weight": [
+    {
+      "input": "2 7 4 1 8 1",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "1"
+    }
+  ],
+  "kth-smallest-bst": [
+    {
+      "input": "3 1 4 null 2\n1",
+      "expectedOutput": "1"
+    }
+  ],
+  "validate-bst": [
+    {
+      "input": "2 1 3",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "5 1 4 null null 3 6",
+      "expectedOutput": "false"
+    }
+  ],
+  "maximum-depth-binary-tree": [
+    {
+      "input": "3 9 20 null null 15 7",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "",
+      "expectedOutput": "0"
+    }
+  ],
+  "invert-binary-tree": [
+    {
+      "input": "4 2 7 1 3 6 9",
+      "expectedOutput": "[4, 7, 2, 9, 6, 3, 1]"
+    }
+  ],
+  "same-tree": [
+    {
+      "input": "1 2 3\n1 2 3",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 2\n1 null 2",
+      "expectedOutput": "false"
+    }
+  ],
+  "symmetric-tree": [
+    {
+      "input": "1 2 2 3 4 4 3",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 2 2 null 3 null 3",
+      "expectedOutput": "false"
+    }
+  ],
+  "binary-tree-level-order": [
+    {
+      "input": "3 9 20 null null 15 7",
+      "expectedOutput": "[[3], [9, 20], [15, 7]]"
+    }
+  ],
+  "binary-tree-zigzag": [
+    {
+      "input": "3 9 20 null null 15 7",
+      "expectedOutput": "[[3], [20, 9], [15, 7]]"
+    }
+  ],
+  "diameter-binary-tree": [
+    {
+      "input": "1 2 3 4 5",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 2",
+      "expectedOutput": "1"
+    }
+  ],
+  "balanced-binary-tree": [
+    {
+      "input": "3 9 20 null null 15 7",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 2 2 3 3 null null 4 4",
+      "expectedOutput": "false"
+    }
+  ],
+  "path-sum": [
+    {
+      "input": "5 4 8 11 null 13 4 7 2 null null null 1\n22",
+      "expectedOutput": "true"
+    }
+  ],
+  "path-sum-ii": [
+    {
+      "input": "5 4 8 11 null 13 4 7 2 null null 5 1\n22",
+      "expectedOutput": "[[5, 4, 11, 2], [5, 8, 4, 5]]"
+    }
+  ],
+  "lowest-common-ancestor-bst": [
+    {
+      "input": "6 2 8 0 4 7 9 null null 3 5\n2 8",
+      "expectedOutput": "6"
+    }
+  ],
+  "construct-tree-preorder-inorder": [
+    {
+      "input": "3 9 20 15 7\n9 3 15 20 7",
+      "expectedOutput": "[3, 9, 20, null, null, 15, 7]"
+    }
+  ],
+  "flatten-binary-tree": [
+    {
+      "input": "1 2 5 3 4 null 6",
+      "expectedOutput": "[1, null, 2, null, 3, null, 4, null, 5, null, 6]"
+    }
+  ],
+  "right-side-view": [
+    {
+      "input": "1 2 3 null 5 null 4",
+      "expectedOutput": "[1, 3, 4]"
+    }
+  ],
+  "count-good-nodes": [
+    {
+      "input": "3 1 4 3 null 1 5",
+      "expectedOutput": "4"
+    }
+  ],
+  "subtree-of-another-tree": [
+    {
+      "input": "3 4 5 1 2\n4 1 2",
+      "expectedOutput": "true"
+    }
+  ],
+  "serialize-deserialize-binary-tree": [
+    {
+      "input": "1 2 3 null null 4 5",
+      "expectedOutput": "[1, 2, 3, null, null, 4, 5]"
+    }
+  ],
+  "unique-paths": [
+    {
+      "input": "3 7",
+      "expectedOutput": "28"
+    },
+    {
+      "input": "3 2",
+      "expectedOutput": "3"
+    }
+  ],
+  "minimum-path-sum": [
+    {
+      "input": "1 3 1\n1 5 1\n4 2 1",
+      "expectedOutput": "7"
+    }
+  ],
+  "house-robber": [
+    {
+      "input": "1 2 3 1",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "2 7 9 3 1",
+      "expectedOutput": "12"
+    }
+  ],
+  "house-robber-ii": [
+    {
+      "input": "2 3 2",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 2 3 1",
+      "expectedOutput": "4"
+    }
+  ],
+  "coin-change": [
+    {
+      "input": "1 2 5\n11",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "2\n3",
+      "expectedOutput": "-1"
+    }
+  ],
+  "coin-change-ii": [
+    {
+      "input": "5\n1 2 5",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "3\n2",
+      "expectedOutput": "0"
+    }
+  ],
+  "longest-increasing-subsequence": [
+    {
+      "input": "10 9 2 5 3 7 101 18",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "0 1 0 3 2 3",
+      "expectedOutput": "4"
+    }
+  ],
+  "longest-common-subsequence": [
+    {
+      "input": "abcde\nace",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "abc\nabc",
+      "expectedOutput": "3"
+    }
+  ],
+  "edit-distance": [
+    {
+      "input": "horse\nros",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "intention\nexecution",
+      "expectedOutput": "5"
+    }
+  ],
+  "word-break": [
+    {
+      "input": "leetcode\nleet code",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "catsandog\ncats dog sand and cat",
+      "expectedOutput": "false"
+    }
+  ],
+  "decode-ways": [
+    {
+      "input": "12",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "226",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "06",
+      "expectedOutput": "0"
+    }
+  ],
+  "partition-equal-subset-sum": [
+    {
+      "input": "1 5 11 5",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 2 3 5",
+      "expectedOutput": "false"
+    }
+  ],
+  "target-sum": [
+    {
+      "input": "1 1 1 1 1\n3",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "1\n1",
+      "expectedOutput": "1"
+    }
+  ],
+  "maximum-product-word-lengths": [
+    {
+      "input": "abcw baz foo bar xtfn abcdef",
+      "expectedOutput": "16"
+    },
+    {
+      "input": "a ab abc d cd b",
+      "expectedOutput": "4"
+    }
+  ],
+  "jump-game": [
+    {
+      "input": "2 3 1 1 4",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "3 2 1 0 4",
+      "expectedOutput": "false"
+    }
+  ],
+  "jump-game-ii": [
+    {
+      "input": "2 3 1 1 4",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "2 3 0 1 4",
+      "expectedOutput": "2"
+    }
+  ],
+  "gas-station": [
+    {
+      "input": "1 2 3 4 5\n3 4 5 1 2",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "2 3 4\n3 4 3",
+      "expectedOutput": "-1"
+    }
+  ],
+  "candy": [
+    {
+      "input": "1 0 2",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "1 2 2",
+      "expectedOutput": "4"
+    }
+  ],
+  "non-overlapping-intervals": [
+    {
+      "input": "1 2\n2 3\n3 4\n1 3",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1 2\n1 2\n1 2",
+      "expectedOutput": "2"
+    }
+  ],
+  "meeting-rooms": [
+    {
+      "input": "0 30\n5 10\n15 20",
+      "expectedOutput": "false"
+    },
+    {
+      "input": "7 10\n2 4",
+      "expectedOutput": "true"
+    }
+  ],
+  "meeting-rooms-ii": [
+    {
+      "input": "0 30\n5 10\n15 20",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "7 10\n2 4",
+      "expectedOutput": "1"
+    }
+  ],
+  "insert-interval": [
+    {
+      "input": "1 3\n6 9\n2 5",
+      "expectedOutput": "[[1, 5], [6, 9]]"
+    }
+  ],
+  "merge-intervals": [
+    {
+      "input": "1 3\n2 6\n8 10\n15 18",
+      "expectedOutput": "[[1, 6], [8, 10], [15, 18]]"
+    }
+  ],
+  "partition-labels": [
+    {
+      "input": "ababcbacadefegdehijhklij",
+      "expectedOutput": "[9, 7, 8]"
+    }
+  ],
+  "assign-cookies": [
+    {
+      "input": "1 2 3\n1 1",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1 2\n1 2 3",
+      "expectedOutput": "2"
+    }
+  ],
+  "activity-selection": [
+    {
+      "input": "1 3 0 5 8 5\n2 4 6 7 9 9",
+      "expectedOutput": "4"
+    }
+  ],
+  "subsets": [
+    {
+      "input": "1 2 3",
+      "expectedOutput": "[[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]"
+    }
+  ],
+  "subsets-ii": [
+    {
+      "input": "1 2 2",
+      "expectedOutput": "[[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]"
+    }
+  ],
+  "permutations": [
+    {
+      "input": "1 2 3",
+      "expectedOutput": "[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]"
+    }
+  ],
+  "permutations-ii": [
+    {
+      "input": "1 1 2",
+      "expectedOutput": "[[1, 1, 2], [1, 2, 1], [2, 1, 1]]"
+    }
+  ],
+  "combination-sum": [
+    {
+      "input": "2 3 6 7\n7",
+      "expectedOutput": "[[2, 2, 3], [7]]"
+    }
+  ],
+  "combination-sum-ii": [
+    {
+      "input": "10 1 2 7 6 1 5\n8",
+      "expectedOutput": "[[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]"
+    }
+  ],
+  "letter-combinations-phone": [
+    {
+      "input": "23",
+      "expectedOutput": "[\"ad\", \"ae\", \"af\", \"bd\", \"be\", \"bf\", \"cd\", \"ce\", \"cf\"]"
+    }
+  ],
+  "generate-parentheses": [
+    {
+      "input": "3",
+      "expectedOutput": "[\"((()))\", \"(()())\", \"(())()\", \"()(())\", \"()()()\"]"
+    }
+  ],
+  "word-search": [
+    {
+      "input": "A B C E\nS F C S\nA D E E\nABCCED",
+      "expectedOutput": "true"
+    }
+  ],
+  "palindrome-partitioning": [
+    {
+      "input": "aab",
+      "expectedOutput": "[[\"a\", \"a\", \"b\"], [\"aa\", \"b\"]]"
+    }
+  ],
+  "n-queens": [
+    {
+      "input": "4",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "1"
+    }
+  ],
+  "sudoku-solver": [
+    {
+      "input": "534678912\n672195348\n198342567\n859761423\n426853791\n713924856\n961537284\n287419635\n345286179",
+      "expectedOutput": "valid"
+    }
+  ],
+  "combination-sum-iii": [
+    {
+      "input": "3 7",
+      "expectedOutput": "[[1, 2, 4]]"
+    },
+    {
+      "input": "3 9",
+      "expectedOutput": "[[1, 2, 6], [1, 3, 5], [2, 3, 4]]"
+    }
+  ],
+  "restore-ip-addresses": [
+    {
+      "input": "25525511135",
+      "expectedOutput": "[\"255.255.11.135\", \"255.255.111.35\"]"
+    }
+  ],
+  "number-of-islands": [
+    {
+      "input": "110\n100\n001",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "111\n010\n111",
+      "expectedOutput": "1"
+    }
+  ],
+  "max-area-island": [
+    {
+      "input": "0 0 1\n1 1 1\n0 1 0",
+      "expectedOutput": "5"
+    }
+  ],
+  "clone-graph": [
+    {
+      "input": "2 4\n1 3\n2 4\n1 3",
+      "expectedOutput": "2 4\n1 3\n2 4\n1 3"
+    }
+  ],
+  "course-schedule": [
+    {
+      "input": "2\n1 0",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "2\n1 0\n0 1",
+      "expectedOutput": "false"
+    }
+  ],
+  "course-schedule-ii": [
+    {
+      "input": "2\n1 0",
+      "expectedOutput": "[0, 1]"
+    },
+    {
+      "input": "2\n1 0\n0 1",
+      "expectedOutput": "[]"
+    }
+  ],
+  "rotting-oranges": [
+    {
+      "input": "2 1 1\n1 1 0\n0 1 1",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "0 2",
+      "expectedOutput": "0"
+    }
+  ],
+  "walls-and-gates": [
+    {
+      "input": "2147483647 -1 0\n2147483647 2147483647 2147483647\n2147483647 -1 2147483647",
+      "expectedOutput": "3 -1 0\n2 1 1\n3 -1 2"
+    }
+  ],
+  "pacific-atlantic-water-flow": [
+    {
+      "input": "1 2 2\n3 2 3\n2 4 5",
+      "expectedOutput": "[[0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]]"
+    }
+  ],
+  "redundant-connection": [
+    {
+      "input": "1 2\n1 3\n2 3",
+      "expectedOutput": "[2, 3]"
+    }
+  ],
+  "graph-valid-tree": [
+    {
+      "input": "5\n0 1\n0 2\n0 3\n1 4",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "5\n0 1\n1 2\n2 3\n1 3\n1 4",
+      "expectedOutput": "false"
+    }
+  ],
+  "network-delay-time": [
+    {
+      "input": "2 1 1\n2 3 1\n3 4 1\n4 2",
+      "expectedOutput": "2"
+    }
+  ],
+  "cheapest-flights-k-stops": [
+    {
+      "input": "4\n0 1 100\n1 2 100\n2 0 100\n1 3 600\n2 3 200\n0 3 1",
+      "expectedOutput": "700"
+    }
+  ],
+  "minimum-height-trees": [
+    {
+      "input": "4\n1 0\n1 2\n1 3",
+      "expectedOutput": "[1]"
+    }
+  ],
+  "word-ladder": [
+    {
+      "input": "hit\ncog\nhot dot dog lot log cog",
+      "expectedOutput": "5"
+    }
+  ],
+  "surrounded-regions": [
+    {
+      "input": "X X X X\nX O O X\nX X O X\nX O X X",
+      "expectedOutput": "X X X X\nX X X X\nX X X X\nX O X X"
+    }
+  ],
+  "open-lock": [
+    {
+      "input": "0201 0101 0102 1212 2002\n0202",
+      "expectedOutput": "6"
+    }
+  ],
+  "minimum-genetic-mutation": [
+    {
+      "input": "AACCGGTT\nAACCGGTA\nAACCGGTA",
+      "expectedOutput": "1"
+    }
+  ],
+  "all-paths-source-target": [
+    {
+      "input": "1 2\n3\n3\n",
+      "expectedOutput": "[[0, 1, 3], [0, 2, 3]]"
+    }
+  ],
+  "shortest-path-binary-matrix": [
+    {
+      "input": "0 1\n1 0",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "0 0 0\n1 1 0\n1 1 0",
+      "expectedOutput": "4"
+    }
+  ],
+  "is-graph-bipartite": [
+    {
+      "input": "1 2 3\n0 2\n0 1 3\n0 2",
+      "expectedOutput": "false"
+    },
+    {
+      "input": "1 3\n0 2\n1 3\n0 2",
+      "expectedOutput": "true"
+    }
+  ],
+  "count-connected-components": [
+    {
+      "input": "5\n0 1\n1 2\n3 4",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "5\n0 1\n1 2\n2 3\n3 4",
+      "expectedOutput": "1"
+    }
+  ],
+  "find-eventual-safe-states": [
+    {
+      "input": "1 2\n2 3\n5\n0\n5\n\n",
+      "expectedOutput": "[2, 4, 5, 6]"
+    }
+  ],
+  "minimum-spanning-tree": [
+    {
+      "input": "3\n0 1 1\n1 2 2\n0 2 3",
+      "expectedOutput": "3"
+    }
+  ],
+  "flood-fill": [
+    {
+      "input": "1 1 1\n1 1 0\n1 0 1\n1 1 2",
+      "expectedOutput": "[[2, 2, 2], [2, 2, 0], [2, 0, 1]]"
+    }
+  ],
+  "surrounded-regions-variation": [
+    {
+      "input": "0 0 0 0\n0 1 1 0\n0 0 0 0",
+      "expectedOutput": "1"
+    }
+  ],
+  "first-occurrence": [
+    {
+      "input": "1 2 2 2 4\n2",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1 3 5 7\n4",
+      "expectedOutput": "-1"
+    }
+  ],
+  "last-occurrence": [
+    {
+      "input": "1 2 2 2 4\n2",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 3 5 7\n6",
+      "expectedOutput": "-1"
+    }
+  ],
+  "count-target-occurrences": [
+    {
+      "input": "1 2 2 2 4\n2",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 3 5 7\n5",
+      "expectedOutput": "1"
+    }
+  ],
+  "search-insert-position-p179": [
+    {
+      "input": "1 3 5 6\n2",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1 3 5 6\n7",
+      "expectedOutput": "4"
+    }
+  ],
+  "integer-square-root": [
+    {
+      "input": "17",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "25",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "0",
+      "expectedOutput": "0"
+    }
+  ],
+  "peak-element-p181": [
+    {
+      "input": "1 2 3 1",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "1 2 1 3 5 6 4",
+      "expectedOutput": "5"
+    }
+  ],
+  "minimum-in-rotated-array": [
+    {
+      "input": "4 5 6 7 0 1 2",
+      "expectedOutput": "0"
+    },
+    {
+      "input": "3 4 5 1 2",
+      "expectedOutput": "1"
+    }
+  ],
+  "search-rotated-array-p183": [
+    {
+      "input": "4 5 6 7 0 1 2\n0",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "4 5 6 7 0 1 2\n3",
+      "expectedOutput": "-1"
+    }
+  ],
+  "search-two-dimensional-matrix": [
+    {
+      "input": "3 4\n1 3 5 7\n10 11 16 20\n23 30 34 60\n3",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "2 2\n1 2\n4 5\n3",
+      "expectedOutput": "false"
+    }
+  ],
+  "koko-eating-speed": [
+    {
+      "input": "3 6 7 11\n8",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "30 11 23 4 20\n5",
+      "expectedOutput": "30"
+    }
+  ],
+  "capacity-to-ship-packages": [
+    {
+      "input": "1 2 3 4 5 6 7 8 9 10\n5",
+      "expectedOutput": "15"
+    },
+    {
+      "input": "3 2 2 4 1 4\n3",
+      "expectedOutput": "6"
+    }
+  ],
+  "median-two-sorted-arrays": [
+    {
+      "input": "1 3\n2 4",
+      "expectedOutput": "2.5"
+    },
+    {
+      "input": "1 2\n3",
+      "expectedOutput": "2"
+    }
+  ],
+  "aggressive-placement": [
+    {
+      "input": "1 2 8 4 9\n3",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 2 4 8 9\n3",
+      "expectedOutput": "3"
+    }
+  ],
+  "sort-colors-p189": [
+    {
+      "input": "2 0 2 1 1 0",
+      "expectedOutput": "0 0 1 1 2 2"
+    },
+    {
+      "input": "2 0 1",
+      "expectedOutput": "0 1 2"
+    }
+  ],
+  "merge-sorted-arrays": [
+    {
+      "input": "1 3 5\n2 4 6",
+      "expectedOutput": "1 2 3 4 5 6"
+    },
+    {
+      "input": "1 2\n",
+      "expectedOutput": "1 2"
+    }
+  ],
+  "insertion-sort": [
+    {
+      "input": "5 2 4 6 1 3",
+      "expectedOutput": "1 2 3 4 5 6"
+    },
+    {
+      "input": "3 2 1",
+      "expectedOutput": "1 2 3"
+    }
+  ],
+  "merge-sort": [
+    {
+      "input": "8 3 5 1 9 2",
+      "expectedOutput": "1 2 3 5 8 9"
+    },
+    {
+      "input": "4 4 1 2",
+      "expectedOutput": "1 2 4 4"
+    }
+  ],
+  "quick-sort": [
+    {
+      "input": "9 4 7 3 10 5",
+      "expectedOutput": "3 4 5 7 9 10"
+    },
+    {
+      "input": "3 3 2 1",
+      "expectedOutput": "1 2 3 3"
+    }
+  ],
+  "largest-number": [
+    {
+      "input": "3 30 34 5 9",
+      "expectedOutput": "9534330"
+    },
+    {
+      "input": "10 2",
+      "expectedOutput": "210"
+    }
+  ],
+  "meeting-rooms-p195": [
+    {
+      "input": "0 10\n10 20\n20 30",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "0 10\n5 15",
+      "expectedOutput": "false"
+    }
+  ],
+  "minimum-meeting-rooms": [
+    {
+      "input": "0 30\n5 10\n15 20",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "7 10\n2 4",
+      "expectedOutput": "1"
+    }
+  ],
+  "maximum-gap": [
+    {
+      "input": "3 6 9 1",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "10",
+      "expectedOutput": "0"
+    }
+  ],
+  "counting-sort": [
+    {
+      "input": "4 2 2 8 3 3 1",
+      "expectedOutput": "1 2 2 3 3 4 8"
+    },
+    {
+      "input": "0 0 2 1",
+      "expectedOutput": "0 0 1 2"
+    }
+  ],
+  "kth-smallest-element": [
+    {
+      "input": "7 10 4 3 20 15\n3",
+      "expectedOutput": "7"
+    },
+    {
+      "input": "1 2 3 4 5\n1",
+      "expectedOutput": "1"
+    }
+  ],
+  "inversion-count": [
+    {
+      "input": "2 4 1 3 5",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "5 4 3 2 1",
+      "expectedOutput": "10"
+    }
+  ],
+  "assign-cookies-p201": [
+    {
+      "input": "1 2 3\n1 1",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1 2\n1 2 3",
+      "expectedOutput": "2"
+    }
+  ],
+  "lemonade-change": [
+    {
+      "input": "5 5 5 10 20",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "5 5 10 10 20",
+      "expectedOutput": "false"
+    }
+  ],
+  "jump-game-p203": [
+    {
+      "input": "2 3 1 1 4",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "3 2 1 0 4",
+      "expectedOutput": "false"
+    }
+  ],
+  "jump-game-minimum-jumps": [
+    {
+      "input": "2 3 1 1 4",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "2 3 0 1 4",
+      "expectedOutput": "2"
+    }
+  ],
+  "gas-station-p205": [
+    {
+      "input": "1 2 3 4 5\n3 4 5 1 2",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "2 3 4\n3 4 3",
+      "expectedOutput": "-1"
+    }
+  ],
+  "candy-distribution": [
+    {
+      "input": "1 0 2",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "1 2 2",
+      "expectedOutput": "4"
+    }
+  ],
+  "activity-selection-p207": [
+    {
+      "input": "1 2\n3 4\n0 6\n5 7\n8 9\n5 9",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "1 3\n2 4\n3 5",
+      "expectedOutput": "2"
+    }
+  ],
+  "fractional-knapsack": [
+    {
+      "input": "60 10\n100 20\n120 30\n50",
+      "expectedOutput": "240.00"
+    }
+  ],
+  "minimum-platforms": [
+    {
+      "input": "900 910\n940 1200\n950 1120\n1100 1130\n1500 1900\n1800 2000",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "900 1000\n1000 1100",
+      "expectedOutput": "1"
+    }
+  ],
+  "minimum-coins-greedy": [
+    {
+      "input": "1 2 5\n11",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 5 10 25\n30",
+      "expectedOutput": "2"
+    }
+  ],
+  "generate-parentheses-p211": [
+    {
+      "input": "2",
+      "expectedOutput": "(()) ()()"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "()"
+    }
+  ],
+  "subsets-p212": [
+    {
+      "input": "1 2",
+      "expectedOutput": "[] [1] [2] [1,2]"
+    }
+  ],
+  "subsets-with-duplicates": [
+    {
+      "input": "1 2 2",
+      "expectedOutput": "[] [1] [2] [1,2] [2,2] [1,2,2]"
+    }
+  ],
+  "permutations-p214": [
+    {
+      "input": "1 2",
+      "expectedOutput": "[1,2] [2,1]"
+    }
+  ],
+  "combination-sum-p215": [
+    {
+      "input": "2 3 6 7\n7",
+      "expectedOutput": "[2,2,3] [7]"
+    }
+  ],
+  "combination-sum-unique": [
+    {
+      "input": "10 1 2 7 6 1 5\n8",
+      "expectedOutput": "[1,1,6] [1,2,5] [1,7] [2,6]"
+    }
+  ],
+  "letter-combinations-phone-p217": [
+    {
+      "input": "23",
+      "expectedOutput": "ad ae af bd be bf cd ce cf"
+    },
+    {
+      "input": "2",
+      "expectedOutput": "a b c"
+    }
+  ],
+  "word-search-grid": [
+    {
+      "input": "3 4\nA B C E\nS F C S\nA D E E\nABCCED",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "3 4\nA B C E\nS F C S\nA D E E\nABCB",
+      "expectedOutput": "false"
+    }
+  ],
+  "n-queens-count": [
+    {
+      "input": "4",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "2",
+      "expectedOutput": "0"
+    }
+  ],
+  "palindrome-partitioning-p221": [
+    {
+      "input": "aab",
+      "expectedOutput": "[a,a,b] [aa,b]"
+    },
+    {
+      "input": "a",
+      "expectedOutput": "[a]"
+    }
+  ],
+  "restore-ip-addresses-p222": [
+    {
+      "input": "25525511135",
+      "expectedOutput": "255.255.11.135 255.255.111.35"
+    }
+  ],
+  "combination-sum-count": [
+    {
+      "input": "1 2 3\n4",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "2 5\n5",
+      "expectedOutput": "1"
+    }
+  ],
+  "unique-paths-backtracking": [
+    {
+      "input": "3 7",
+      "expectedOutput": "28"
+    },
+    {
+      "input": "3 2",
+      "expectedOutput": "3"
+    }
+  ],
+  "rat-in-maze": [
+    {
+      "input": "2\n1 1\n1 1",
+      "expectedOutput": "DR RD"
+    }
+  ],
+  "climbing-stairs-p226": [
+    {
+      "input": "5",
+      "expectedOutput": "8"
+    },
+    {
+      "input": "2",
+      "expectedOutput": "2"
+    }
+  ],
+  "house-robber-p227": [
+    {
+      "input": "2 7 9 3 1",
+      "expectedOutput": "12"
+    },
+    {
+      "input": "2 1 1 2",
+      "expectedOutput": "4"
+    }
+  ],
+  "house-robber-circular": [
+    {
+      "input": "2 3 2",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 2 3 1",
+      "expectedOutput": "4"
+    }
+  ],
+  "min-cost-climbing-stairs": [
+    {
+      "input": "10 15 20",
+      "expectedOutput": "15"
+    },
+    {
+      "input": "1 100 1 1 1 100 1 1 100 1",
+      "expectedOutput": "6"
+    }
+  ],
+  "coin-change-minimum": [
+    {
+      "input": "1 2 5\n11",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "2\n3",
+      "expectedOutput": "-1"
+    }
+  ],
+  "coin-change-combinations": [
+    {
+      "input": "1 2 5\n5",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "2\n3",
+      "expectedOutput": "0"
+    }
+  ],
+  "longest-increasing-subsequence-p232": [
+    {
+      "input": "10 9 2 5 3 7 101 18",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "0 1 0 3 2 3",
+      "expectedOutput": "4"
+    }
+  ],
+  "longest-common-subsequence-p233": [
+    {
+      "input": "abcde\nace",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "abc\nabc",
+      "expectedOutput": "3"
+    }
+  ],
+  "edit-distance-p234": [
+    {
+      "input": "horse\nros",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "intention\nexecution",
+      "expectedOutput": "5"
+    }
+  ],
+  "word-break-p235": [
+    {
+      "input": "leetcode\nleet code",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "catsandog\ncats dog sand and cat",
+      "expectedOutput": "false"
+    }
+  ],
+  "maximum-product-subarray-p236": [
+    {
+      "input": "2 3 -2 4",
+      "expectedOutput": "6"
+    },
+    {
+      "input": "-2 0 -1",
+      "expectedOutput": "0"
+    }
+  ],
+  "maximum-subarray-sum": [
+    {
+      "input": "-2 1 -3 4 -1 2 1 -5 4",
+      "expectedOutput": "6"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "1"
+    }
+  ],
+  "unique-paths-obstacles": [
+    {
+      "input": "3 3\n0 0 0\n0 1 0\n0 0 0",
+      "expectedOutput": "2"
+    }
+  ],
+  "minimum-path-sum-p239": [
+    {
+      "input": "3 3\n1 3 1\n1 5 1\n4 2 1",
+      "expectedOutput": "7"
+    }
+  ],
+  "triangle-minimum-path": [
+    {
+      "input": "4\n2\n3 4\n6 5 7\n4 1 8 3",
+      "expectedOutput": "11"
+    }
+  ],
+  "partition-equal-subset": [
+    {
+      "input": "1 5 11 5",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "1 2 3 5",
+      "expectedOutput": "false"
+    }
+  ],
+  "target-sum-ways": [
+    {
+      "input": "1 1 1 1 1\n3",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "1\n1",
+      "expectedOutput": "1"
+    }
+  ],
+  "longest-palindromic-subsequence": [
+    {
+      "input": "bbbab",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "cbbd",
+      "expectedOutput": "2"
+    }
+  ],
+  "palindromic-substrings-count": [
+    {
+      "input": "aaa",
+      "expectedOutput": "6"
+    },
+    {
+      "input": "abc",
+      "expectedOutput": "3"
+    }
+  ],
+  "decode-ways-p245": [
+    {
+      "input": "226",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "06",
+      "expectedOutput": "0"
+    }
+  ],
+  "burst-balloons": [
+    {
+      "input": "3 1 5 8",
+      "expectedOutput": "167"
+    }
+  ],
+  "regular-expression-matching": [
+    {
+      "input": "aab\nc*a*b",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "mississippi\nmis*is*p*.",
+      "expectedOutput": "false"
+    }
+  ],
+  "wildcard-matching": [
+    {
+      "input": "adceb\n*a*b",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "acdcb\na*c?b",
+      "expectedOutput": "false"
+    }
+  ],
+  "stock-buy-sell-one": [
+    {
+      "input": "7 1 5 3 6 4",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "7 6 4 3 1",
+      "expectedOutput": "0"
+    }
+  ],
+  "stock-buy-sell-many": [
+    {
+      "input": "7 1 5 3 6 4",
+      "expectedOutput": "7"
+    },
+    {
+      "input": "1 2 3 4 5",
+      "expectedOutput": "4"
+    }
+  ],
+  "product-except-self-p251": [
+    {
+      "input": "1 2 3 4",
+      "expectedOutput": "24 12 8 6"
+    },
+    {
+      "input": "-1 1 0 -3 3",
+      "expectedOutput": "0 0 9 0 0"
+    }
+  ],
+  "longest-consecutive-sequence-p252": [
+    {
+      "input": "100 4 200 1 3 2",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "0 3 7 2 5 8 4 6 0 1",
+      "expectedOutput": "9"
+    }
+  ],
+  "top-k-frequent-elements-p253": [
+    {
+      "input": "1 1 1 2 2 3\n2",
+      "expectedOutput": "1 2"
+    }
+  ],
+  "group-anagrams-p254": [
+    {
+      "input": "eat tea tan ate nat bat",
+      "expectedOutput": "[eat,tea,ate] [tan,nat] [bat]"
+    }
+  ],
+  "valid-anagram-p257": [
+    {
+      "input": "anagram\nnagaram",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "rat\ncar",
+      "expectedOutput": "false"
+    }
+  ],
+  "longest-common-prefix-p258": [
+    {
+      "input": "flower flow flight",
+      "expectedOutput": "fl"
+    },
+    {
+      "input": "dog racecar car",
+      "expectedOutput": ""
+    }
+  ],
+  "reverse-words-sentence": [
+    {
+      "input": "  the sky is blue  ",
+      "expectedOutput": "blue is sky the"
+    },
+    {
+      "input": "hello world",
+      "expectedOutput": "world hello"
+    }
+  ],
+  "string-compression-p260": [
+    {
+      "input": "a a b b c c c",
+      "expectedOutput": "a2b2c3"
+    },
+    {
+      "input": "a",
+      "expectedOutput": "a"
+    }
+  ],
+  "first-unique-character-p261": [
+    {
+      "input": "leetcode",
+      "expectedOutput": "0"
+    },
+    {
+      "input": "aabb",
+      "expectedOutput": "-1"
+    }
+  ],
+  "isomorphic-strings": [
+    {
+      "input": "egg\nadd",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "foo\nbar",
+      "expectedOutput": "false"
+    }
+  ],
+  "rotate-string": [
+    {
+      "input": "abcde\ncdeab",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "abcde\nabced",
+      "expectedOutput": "false"
+    }
+  ],
+  "longest-repeating-character-replacement": [
+    {
+      "input": "ABAB\n2",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "AABABBA\n1",
+      "expectedOutput": "4"
+    }
+  ],
+  "permutation-in-string-p265": [
+    {
+      "input": "ab\neidbaooo",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "ab\neidboaoo",
+      "expectedOutput": "false"
+    }
+  ],
+  "minimum-window-substring": [
+    {
+      "input": "ADOBECODEBANC\nABC",
+      "expectedOutput": "BANC"
+    },
+    {
+      "input": "a\naa",
+      "expectedOutput": ""
+    }
+  ],
+  "sliding-window-maximum-p267": [
+    {
+      "input": "1 3 -1 -3 5 3 6 7\n3",
+      "expectedOutput": "3 3 5 5 6 7"
+    },
+    {
+      "input": "1\n1",
+      "expectedOutput": "1"
+    }
+  ],
+  "subarray-sum-equals-k-p268": [
+    {
+      "input": "1 1 1\n2",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "1 2 3\n3",
+      "expectedOutput": "2"
+    }
+  ],
+  "minimum-size-subarray-sum-p269": [
+    {
+      "input": "7\n2 3 1 2 4 3",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "15\n1 2 3 4 5",
+      "expectedOutput": "5"
+    }
+  ],
+  "longest-substring-without-repeat": [
+    {
+      "input": "abcabcbb",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "bbbbb",
+      "expectedOutput": "1"
+    }
+  ],
+  "find-all-anagrams-p271": [
+    {
+      "input": "cbaebabacd\nabc",
+      "expectedOutput": "0 6"
+    },
+    {
+      "input": "abab\nab",
+      "expectedOutput": "0 1 2"
+    }
+  ],
+  "fruit-into-baskets": [
+    {
+      "input": "1 2 1",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "0 1 2 2",
+      "expectedOutput": "3"
+    }
+  ],
+  "max-consecutive-ones-after-flips": [
+    {
+      "input": "1 1 1 0 0 0 1 1 1 1 0\n2",
+      "expectedOutput": "6"
+    },
+    {
+      "input": "0 0 0 1\n1",
+      "expectedOutput": "2"
+    }
+  ],
+  "container-with-most-water": [
+    {
+      "input": "1 8 6 2 5 4 8 3 7",
+      "expectedOutput": "49"
+    },
+    {
+      "input": "1 1",
+      "expectedOutput": "1"
+    }
+  ],
+  "three-sum-p275": [
+    {
+      "input": "-1 0 1 2 -1 -4",
+      "expectedOutput": "[-1,-1,2] [-1,0,1]"
+    }
+  ],
+  "last-stone-weight-p296": [
+    {
+      "input": "2 7 4 1 8 1",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "1"
+    }
+  ],
+  "single-number-p298": [
+    {
+      "input": "4 1 2 1 2",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "2 2 1",
+      "expectedOutput": "1"
+    }
+  ],
+  "count-set-bits": [
+    {
+      "input": "11",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "128",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "0",
+      "expectedOutput": "0"
+    }
+  ],
+  "missing-number-p300": [
+    {
+      "input": "3 0 1",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "0 1",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "9 6 4 2 3 5 7 0 1",
+      "expectedOutput": "8"
+    }
+  ],
+  "valid-parentheses-extended": [
+    {
+      "input": "{[()]}",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "([)]",
+      "expectedOutput": "false"
+    }
+  ],
+  "evaluate-postfix-expression": [
+    {
+      "input": "2 1 + 3 *",
+      "expectedOutput": "9"
+    },
+    {
+      "input": "4 13 5 / +",
+      "expectedOutput": "6"
+    }
+  ],
+  "daily-temperatures-p304": [
+    {
+      "input": "73 74 75 71 69 72 76 73",
+      "expectedOutput": "1 1 4 2 1 1 0 0"
+    }
+  ],
+  "next-greater-element-p305": [
+    {
+      "input": "4 1 2\n1 3 4 2",
+      "expectedOutput": "-1 3 -1"
+    }
+  ],
+  "largest-rectangle-histogram-p306": [
+    {
+      "input": "2 1 5 6 2 3",
+      "expectedOutput": "10"
+    },
+    {
+      "input": "2 4",
+      "expectedOutput": "4"
+    }
+  ],
+  "simplify-unix-path": [
+    {
+      "input": "/home//user/../docs/",
+      "expectedOutput": "/home/docs"
+    },
+    {
+      "input": "/../",
+      "expectedOutput": "/"
+    }
+  ],
+  "decode-encoded-string": [
+    {
+      "input": "3[a2[c]]",
+      "expectedOutput": "accaccacc"
+    },
+    {
+      "input": "2[abc]3[cd]ef",
+      "expectedOutput": "abcabccdcdcdef"
+    }
+  ],
+  "sliding-window-median": [
+    {
+      "input": "1 3 -1 -3 5 3 6 7\n3",
+      "expectedOutput": "1 -1 -1 3 5 6"
+    }
+  ],
+  "longest-valid-parentheses": [
+    {
+      "input": ")()())",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "(()",
+      "expectedOutput": "2"
+    }
+  ],
+  "interleaving-string": [
+    {
+      "input": "aabcc\ndbca\naadbbcbcac",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "aabcc\ndbca\naadbbbaccc",
+      "expectedOutput": "false"
+    }
+  ],
+  "distinct-subsequences": [
+    {
+      "input": "rabbbit\nrabbit",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "babgbag\nbag",
+      "expectedOutput": "5"
+    }
+  ],
+  "stock-with-cooldown": [
+    {
+      "input": "1 2 3 0 2",
+      "expectedOutput": "3"
+    }
+  ],
+  "stock-with-transaction-fee": [
+    {
+      "input": "1 3 2 8 4 9\n2",
+      "expectedOutput": "8"
+    }
+  ],
+  "stock-at-most-two-transactions": [
+    {
+      "input": "3 3 5 0 0 3 1 4",
+      "expectedOutput": "6"
+    }
+  ],
+  "longest-arithmetic-subsequence": [
+    {
+      "input": "3 6 9 12",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "9 4 7 2 10",
+      "expectedOutput": "3"
+    }
+  ],
+  "delete-and-earn": [
+    {
+      "input": "3 4 2",
+      "expectedOutput": "6"
+    },
+    {
+      "input": "2 2 3 3 3 4",
+      "expectedOutput": "9"
+    }
+  ],
+  "integer-break": [
+    {
+      "input": "10",
+      "expectedOutput": "36"
+    },
+    {
+      "input": "2",
+      "expectedOutput": "1"
+    }
+  ],
+  "perfect-squares": [
+    {
+      "input": "12",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "13",
+      "expectedOutput": "2"
+    }
+  ],
+  "minimum-cost-tree-leaves": [
+    {
+      "input": "6 2 4",
+      "expectedOutput": "32"
+    }
+  ],
+  "task-scheduler-p367": [
+    {
+      "input": "A A A B B B\n2",
+      "expectedOutput": "8"
+    },
+    {
+      "input": "A A A B B B\n0",
+      "expectedOutput": "6"
+    }
+  ],
+  "partition-labels-p368": [
+    {
+      "input": "ababcbacadefegdehijhklij",
+      "expectedOutput": "9 7 8"
+    }
+  ],
+  "non-overlapping-intervals-p370": [
+    {
+      "input": "1 2\n2 3\n3 4\n1 3",
+      "expectedOutput": "1"
+    },
+    {
+      "input": "1 2\n1 2\n1 2",
+      "expectedOutput": "2"
+    }
+  ],
+  "minimum-arrows-balloons": [
+    {
+      "input": "10 16\n2 8\n1 6\n7 12",
+      "expectedOutput": "2"
+    }
+  ],
+  "gas-station-circuit-proof": [
+    {
+      "input": "2 3 4\n3 4 3",
+      "expectedOutput": "-1"
+    }
+  ],
+  "minimum-increment-unique": [
+    {
+      "input": "3 2 1 2 1 7",
+      "expectedOutput": "6"
+    }
+  ],
+  "power-of-two": [
+    {
+      "input": "16",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "18",
+      "expectedOutput": "false"
+    },
+    {
+      "input": "1",
+      "expectedOutput": "true"
+    }
+  ],
+  "power-of-three": [
+    {
+      "input": "27",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "45",
+      "expectedOutput": "false"
+    }
+  ],
+  "reverse-bits": [
+    {
+      "input": "43261596",
+      "expectedOutput": "964176192"
+    },
+    {
+      "input": "0",
+      "expectedOutput": "0"
+    }
+  ],
+  "hamming-distance": [
+    {
+      "input": "1 4",
+      "expectedOutput": "2"
+    },
+    {
+      "input": "3 1",
+      "expectedOutput": "1"
+    }
+  ],
+  "sum-without-plus": [
+    {
+      "input": "2 3",
+      "expectedOutput": "5"
+    },
+    {
+      "input": "-2 3",
+      "expectedOutput": "1"
+    }
+  ],
+  "single-number-iii": [
+    {
+      "input": "1 2 1 3 2 5",
+      "expectedOutput": "3 5"
+    }
+  ],
+  "counting-bits": [
+    {
+      "input": "5",
+      "expectedOutput": "0 1 1 2 1 2"
+    },
+    {
+      "input": "2",
+      "expectedOutput": "0 1 1"
+    }
+  ],
+  "add-binary-strings": [
+    {
+      "input": "11\n1",
+      "expectedOutput": "100"
+    },
+    {
+      "input": "1010\n1011",
+      "expectedOutput": "10101"
+    }
+  ],
+  "multiply-strings": [
+    {
+      "input": "123\n456",
+      "expectedOutput": "56088"
+    },
+    {
+      "input": "0\n52",
+      "expectedOutput": "0"
+    }
+  ],
+  "integer-to-roman-p385": [
+    {
+      "input": "1994",
+      "expectedOutput": "MCMXCIV"
+    },
+    {
+      "input": "58",
+      "expectedOutput": "LVIII"
+    }
+  ],
+  "roman-to-integer-p386": [
+    {
+      "input": "MCMXCIV",
+      "expectedOutput": "1994"
+    },
+    {
+      "input": "LVIII",
+      "expectedOutput": "58"
+    }
+  ],
+  "excel-column-number": [
+    {
+      "input": "AB",
+      "expectedOutput": "28"
+    },
+    {
+      "input": "ZY",
+      "expectedOutput": "701"
+    }
+  ],
+  "excel-column-title": [
+    {
+      "input": "28",
+      "expectedOutput": "AB"
+    },
+    {
+      "input": "701",
+      "expectedOutput": "ZY"
+    }
+  ],
+  "happy-number": [
+    {
+      "input": "19",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "2",
+      "expectedOutput": "false"
+    }
+  ],
+  "gcd-lcm": [
+    {
+      "input": "12 18",
+      "expectedOutput": "6 36"
+    },
+    {
+      "input": "7 5",
+      "expectedOutput": "1 35"
+    }
+  ],
+  "sieve-prime-count": [
+    {
+      "input": "10",
+      "expectedOutput": "4"
+    },
+    {
+      "input": "0",
+      "expectedOutput": "0"
+    }
+  ],
+  "prime-factorization": [
+    {
+      "input": "84",
+      "expectedOutput": "2 2 3 7"
+    },
+    {
+      "input": "13",
+      "expectedOutput": "13"
+    }
+  ],
+  "fast-power": [
+    {
+      "input": "2 10",
+      "expectedOutput": "1024"
+    },
+    {
+      "input": "2 -2",
+      "expectedOutput": "0.25"
+    }
+  ],
+  "palindrome-number": [
+    {
+      "input": "121",
+      "expectedOutput": "true"
+    },
+    {
+      "input": "-121",
+      "expectedOutput": "false"
+    }
+  ],
+  "rotate-array-p398": [
+    {
+      "input": "1 2 3 4 5 6 7\n3",
+      "expectedOutput": "5 6 7 1 2 3 4"
+    },
+    {
+      "input": "-1 -100 3 99\n2",
+      "expectedOutput": "3 99 -1 -100"
+    }
+  ],
+  "majority-element-p399": [
+    {
+      "input": "3 2 3",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "2 2 1 1 1 2 2",
+      "expectedOutput": "2"
+    }
+  ],
+  "majority-element-n-over-three": [
+    {
+      "input": "3 2 3",
+      "expectedOutput": "3"
+    },
+    {
+      "input": "1 2",
+      "expectedOutput": "1 2"
+    }
+  ]
+}
