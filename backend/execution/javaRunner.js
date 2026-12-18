@@ -59,7 +59,7 @@ async function runJava(
 
     if (!compilation.success) {
       const compilerMissing =
-        /Error code:\\s*ENOENT/i.test(compilation.error || "");
+        /Error code:\s*ENOENT/i.test(compilation.error || "");
 
       return {
         ...compilation,
@@ -72,7 +72,7 @@ async function runJava(
     const mainClass = (
       options.mainClass ||
       path.basename(workspace.mainFile, ".java")
-    ).replace(/\\.java$/i, "");
+    ).replace(/\.java$/i, "");
 
     const runtimeClasspath = [
       workspace.directory,
@@ -93,7 +93,7 @@ async function runJava(
 
     if (
       !execution.success &&
-      /Error code:\\s*ENOENT/i.test(execution.error || "")
+      /Error code:\s*ENOENT/i.test(execution.error || "")
     ) {
       return {
         ...execution,
