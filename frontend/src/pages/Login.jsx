@@ -36,19 +36,29 @@ const handleSubmit = async (e) => {
 
   try {
     if (mode === "signup") {
-      const data = await signup(email, password, name);
-
+      const data = await signup(email.trim(), password, name.trim());
       if (!data.session) {
-        setError("Account created! Please verify your email before logging in.");
+        setError("Account created. Check your email to verify your address, then log in.");
         return;
       }
     } else {
-      await login(email, password);
+      await login(email.trim(), password);
     }
-
     navigate("/dashboard");
   } catch (err) {
-    setError(err.message || "Authentication failed.");
+    console.error("Authentication error:", err);
+    const message = err?.message || "";
+    if (err?.name === "TypeError" && /fetch/i.test(message)) {
+      setError("Cannot reach Supabase Auth. Verify the deployed Supabase URL and public key in Vercel, then redeploy.");
+    } else if (/user already registered/i.test(message)) {
+      setError("This email already has an account. Switch to Log In.");
+    } else if (/invalid login credentials/i.test(message)) {
+      setError("Email or password is incorrect. Please try again or reset your password.");
+    } else if (/email not confirmed/i.test(message)) {
+      setError("Please verify your email using the confirmation link before logging in.");
+    } else {
+      setError(message || "Authentication failed. Please try again.");
+    }
   } finally {
     setSubmitting(false);
   }
