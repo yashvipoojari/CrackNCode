@@ -136,7 +136,7 @@ For the existing Render backend service:
    - If the Root Directory is blank (repository root), use Dockerfile Path `backend/Dockerfile` and Docker Context `backend`.
 5. Keep the existing service environment variables, then deploy.
 
-Set the service health-check path to `/api/health/runtime`. After deployment, that endpoint reports whether the Java compiler/runtime, Python, and C++ compiler are available. It returns HTTP 503 if a required toolchain is missing.
+Keep the existing health-check setting during the runtime switch. After the Docker deployment is Live, open `/api/health/runtime` to verify that the Java compiler/runtime, Python, and C++ compiler are available. The endpoint returns HTTP 503 if a required toolchain is missing. Once it reports `ready`, you can use `/api/health/runtime` as the Render health-check path.
 
 The Java runner uses `JAVA_COMPILER` and `JAVA_EXECUTABLE` when supplied; the Docker image configures these to the OpenJDK 17 binaries. It also defaults the C++ and Python runners to `g++` and `python3`.
 
