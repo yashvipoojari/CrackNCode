@@ -1,2 +1,166 @@
 # CrackNCode
-AI-Powered Interview Preparation and Coding Platform
+
+**An interview-preparation and coding-practice platform** that brings coding challenges, mock interview practice, resume-based questions, speech transcription, and progress tracking together in one application.
+
+## Overview
+
+CrackNCode is designed to help candidates practise technical problem-solving and prepare for interviews in one place. It combines a React-based interface with a Node.js/Express backend and Supabase-powered authentication and user data.
+
+## Features
+
+- **Coding practice:** Browse programming problems, choose a language, write code in the editor, run it with custom input, and submit it for test-case evaluation.
+- **Multiple programming languages:** Python, Java, C++, and JavaScript execution paths are supported by the backend.
+- **Interview practice:** Work through a timed practice session, record spoken responses, view the live transcript, and review a session report.
+- **Resume-based interview:** Upload a PDF or DOCX resume to generate a six-question interview set: four resume-focused questions and two HR questions.
+- **Speech and interview feedback:** The project includes speech metrics and AI-assisted interview evaluation using a locally running Ollama model.
+- **Exam mode:** Practise with difficulty-based timers and user-specific attempt progress.
+- **Dashboard and analytics:** Review solved-problem activity, practice streaks, weekly goals, interview activity, and performance indicators.
+- **Theme support:** Switch the application theme through the interface.
+
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| Frontend | React, Vite, React Router |
+| Code editor | Monaco Editor |
+| Backend | Node.js, Express |
+| Authentication and user data | Supabase |
+| Database libraries / local data | SQLite, Mongoose (MongoDB) |
+| Code execution | Python, Java, C++, JavaScript runners |
+| AI integration | Ollama (configured with the `llama3.2` model by default) |
+| Resume parsing | `pdf-parse`, `mammoth` |
+
+## Repository structure
+
+```text
+CrackNCode/
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── data/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── styles/
+│   │   └── utils/
+│   ├── package.json
+│   └── vite.config.js
+├── backend/
+│   ├── config/
+│   ├── database/
+│   ├── execution/
+│   ├── judge/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── server.js
+│   └── package.json
+└── README.md
+```
+
+## Getting started
+
+### Prerequisites
+
+Install the following before running the project:
+
+- Node.js and npm
+- Git
+- A Supabase project with the application credentials and database configuration
+- Ollama with the configured model installed, for the local AI interview features
+- A C++ compiler, Java runtime/compiler, and Python installation for the corresponding code execution features
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/yashvipoojari/CrackNCode.git
+cd CrackNCode
+```
+
+### 2. Configure the frontend
+
+Create a `.env` file inside `frontend/`:
+
+```env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+Install dependencies and start the Vite development server:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite will print the local development URL in the terminal (normally `http://localhost:5173`).
+
+### 3. Configure the backend
+
+Open a second terminal and create a `.env` file inside `backend/`:
+
+```env
+PORT=5000
+FRONTEND_URL=http://localhost:5173
+JWT_SECRET=replace_with_a_long_random_secret
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_ANON_KEY=your_supabase_anon_key
+OLLAMA_URL=http://127.0.0.1:11434/api/generate
+OLLAMA_MODEL=llama3.2
+MONGO_URI=mongodb://127.0.0.1:27017/interview_coach
+```
+
+Install dependencies and start the backend:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+The backend uses port `5000` by default. You can check its root endpoint at `http://localhost:5000/`.
+
+> Keep your real environment files private. Never commit Supabase secrets, database credentials, private keys, or other tokens. Use only the public Supabase anon key in frontend configuration; never put a service-role key in frontend code. Set a strong, private `JWT_SECRET` for local/backend use.
+
+### 4. Start Ollama for AI features
+
+If you want to use the local AI-powered interview features, install and start Ollama, then make sure the configured model is available:
+
+```bash
+ollama pull llama3.2
+ollama serve
+```
+
+If Ollama is already running as a background service, you do not need to start it again. The backend's AI routes expect the local Ollama service to be reachable.
+
+## Running the application
+
+Run the frontend and backend in separate terminals:
+
+- Frontend: `cd frontend && npm run dev`
+- Backend: `cd backend && npm run dev`
+
+Some features also depend on your Supabase project, its configured tables, and local language runtimes. Configure those services before testing the related functionality.
+
+## Security
+
+- Keep `.env` files out of version control.
+- Do not expose Supabase service-role keys or database passwords in frontend code.
+- Use strong secrets outside local development.
+- Treat uploaded resumes and interview transcripts as personal information; use test data when evaluating the project.
+
+## Project status
+
+CrackNCode is maintained as a full-stack project. The repository contains the frontend and backend source code; running it locally requires the external services and environment configuration described above.
+
+## Author
+
+**Yashvi Poojari**
+
+- GitHub: [@yashvipoojari](https://github.com/yashvipoojari)
+
+---
+
+If you find the project interesting, feel free to explore the code and share feedback.
