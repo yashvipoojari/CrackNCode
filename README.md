@@ -122,6 +122,23 @@ npm run dev
 
 The backend uses port `5000` by default. You can check its root endpoint at `http://localhost:5000/`.
 
+### 4.1 Deploy the backend with Java, Python, and C++ toolchains
+
+The coding runner needs the compilers to be installed in the **backend runtime**, not only on your laptop. The repository includes `backend/Dockerfile`, which installs OpenJDK 17 (including `javac`), Python 3, and g++ and runs the API as a non-root user.
+
+For the existing Render backend service:
+
+1. Open the service in the Render Dashboard and go to **Settings**.
+2. Under **Build**, choose **Edit** for **Source** and keep the same GitHub repository and `main` branch.
+3. Change the runtime to **Docker**.
+4. Set **Dockerfile Path** to `backend/Dockerfile` and **Docker Context** to `backend`.
+5. Keep the existing service environment variables, then deploy.
+
+Set the service health-check path to `/api/health/runtime`. After deployment, that endpoint reports whether the Java compiler/runtime, Python, and C++ compiler are available. It returns HTTP 503 if a required toolchain is missing.
+
+The Java runner uses `JAVA_COMPILER` and `JAVA_EXECUTABLE` when supplied; the Docker image configures these to the OpenJDK 17 binaries. It also defaults the C++ and Python runners to `g++` and `python3`.
+
+
 > Keep your real environment files private. Never commit Supabase secrets, database credentials, private keys, or other tokens. Use only the public Supabase anon key in frontend configuration; never put a service-role key in frontend code. Set a strong, private `JWT_SECRET` for local/backend use.
 
 ### 4. Start Ollama for AI features
