@@ -722,7 +722,6 @@ begin
   for update;
 
   if v_invitation.id is null then raise exception 'Invitation not found'; end if;
-  if v_invitation.status <> 'invited' then raise exception 'Invitation is no longer available'; end if;
   if v_invitation.expires_at <= now() then
     update public.cnc_candidate_invitations set status='expired',updated_at=now() where id=v_invitation.id;
     raise exception 'Invitation has expired';
@@ -730,6 +729,17 @@ begin
   if lower(v_invitation.candidate_email) <> v_email then
     raise exception 'Sign in with the email address that received this invitation';
   end if;
+  if v_invitation.status in ('accepted','in_progress') and v_invitation.candidate_user_id = auth.uid() then
+    select title into v_job_title from public.cnc_job_requisitions where id=v_invitation.job_id;
+    return jsonb_build_object(
+      'invitation_id',v_invitation.id,
+      'job_id',v_invitation.job_id,
+      'job_title',v_job_title,
+      'organization_id',v_invitation.organization_id,
+      'status',v_invitation.status
+    );
+  end if;
+  if v_invitation.status <> 'invited' then raise exception 'Invitation is no longer available'; end if;
   if char_length(coalesce(p_policy_version,'')) < 1 then raise exception 'Assessment policy version is required'; end if;
 
   update public.cnc_candidate_invitations
