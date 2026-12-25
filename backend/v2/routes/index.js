@@ -253,6 +253,11 @@ async function loadCandidateInterview(client, sessionId) {
   }
 
   const session = sessions[0];
+  const jobRows = await client.select("cnc_job_requisitions", {
+    select: "id,title,job_family,seniority",
+    id: "eq." + session.job_id,
+    limit: "1"
+  });
   const blueprints = await client.select("cnc_job_blueprints", {
     select: "id,version,status,time_budget_seconds,max_turns,competencies:cnc_blueprint_competencies(id,competency_id,importance,minimum_level,weight,assessment_methods,evidence_criteria,question_seeds,sort_order,competency:cnc_competency_definitions(code,name))",
     id: "eq." + session.blueprint_id,
@@ -296,6 +301,7 @@ async function loadCandidateInterview(client, sessionId) {
 
   return {
     session,
+    job: jobRows?.[0] || null,
     blueprint: {
       id: blueprint.id,
       version: blueprint.version,
