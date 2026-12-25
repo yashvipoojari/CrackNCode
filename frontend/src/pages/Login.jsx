@@ -44,7 +44,11 @@ const handleSubmit = async (e) => {
     } else {
       await login(email.trim(), password);
     }
-    navigate("/dashboard");
+    const redirect = new URLSearchParams(window.location.search).get("redirect");
+    const safeRedirect = redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+      ? redirect
+      : "/dashboard";
+    navigate(safeRedirect);
   } catch (err) {
     console.error("Authentication error:", err);
     const message = err?.message || "";

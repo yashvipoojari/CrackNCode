@@ -1,0 +1,105 @@
+.cnc-candidate-page {
+  min-height: 100vh; padding: 36px 18px 60px; color: #edf3f8;
+  background: radial-gradient(circle at 78% 4%, rgba(53,135,145,.18), transparent 33%), #09111b;
+  display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box;
+}
+.cnc-candidate-card, .cnc-interview-shell {
+  width: min(100%, 900px); background: linear-gradient(145deg,#152231,#101a27);
+  border: 1px solid #2a3b4e; border-radius: 22px; padding: clamp(22px,4vw,48px);
+  box-shadow: 0 24px 70px rgba(0,0,0,.25); box-sizing: border-box;
+}
+.cnc-candidate-card { max-width: 700px; margin: 4vh auto 0; }
+.cnc-candidate-brand { font-size: 13px; letter-spacing: .16em; font-weight: 900; color: #edf3f8; }
+.cnc-candidate-brand span { color: #79d7c4; font-weight: 600; }
+.cnc-candidate-kicker { margin-top: 44px; color: #79d7c4; font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+.cnc-candidate-card h1 { margin: 12px 0; color: #f1f5f8; font-size: clamp(30px,5vw,44px); letter-spacing: -.04em; line-height: 1.08; }
+.cnc-candidate-lede { color: #9db0c3; font-size: 14px; line-height: 1.7; margin-bottom: 30px; }
+.cnc-candidate-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 28px 0; }
+.cnc-candidate-steps div { display: flex; flex-direction: column; gap: 5px; border: 1px solid #2b3e52; border-radius: 13px; padding: 14px; background: rgba(8,16,26,.5); }
+.cnc-candidate-steps span { color: #79d7c4; font-size: 10px; font-weight: 900; }
+.cnc-candidate-steps strong { font-size: 13px; }
+.cnc-candidate-steps small { color: #90a3b7; font-size: 10px; line-height: 1.5; }
+.cnc-candidate-consent { display: flex; gap: 12px; align-items: flex-start; color: #b8c7d5; font-size: 12px; line-height: 1.65; margin: 24px 0; cursor: pointer; }
+.cnc-candidate-consent input { accent-color: #79d7c4; margin-top: 4px; width: 16px; height: 16px; flex: 0 0 16px; }
+.cnc-candidate-primary, .cnc-candidate-secondary, .cnc-candidate-stop {
+  border: 0; border-radius: 10px; padding: 12px 16px; font-size: 12px; font-weight: 850; cursor: pointer;
+}
+.cnc-candidate-primary { color: #071b1a; background: linear-gradient(110deg,#79d7c4,#a4e8cf); }
+.cnc-candidate-primary:disabled { opacity: .5; cursor: not-allowed; }
+.cnc-candidate-secondary { color: #d2e4ed; border: 1px solid #3a536a; background: #1c2b3a; }
+.cnc-candidate-stop { color: #ffe2e2; border: 1px solid #8a4d54; background: #542a34; }
+.cnc-candidate-ready { padding: 25px 0 5px; }
+.cnc-candidate-success-mark, .cnc-waiting-icon { color: #79d7c4; font-size: 26px; }
+.cnc-candidate-ready h2, .cnc-waiting-card h2 { font-size: 23px; margin: 12px 0; }
+.cnc-candidate-ready p, .cnc-waiting-card p { color: #9db0c3; line-height: 1.65; font-size: 13px; }
+.cnc-candidate-ready button { margin-top: 20px; }
+.cnc-candidate-notice { margin: 24px 0; border: 1px solid #405367; background: #0c1724; padding: 18px; border-radius: 13px; }
+.cnc-candidate-notice p { color: #9db0c3; font-size: 12px; line-height: 1.6; margin: 8px 0 16px; }
+.cnc-candidate-error { margin: 18px 0; border: 1px solid #804a55; background: rgba(128,50,63,.15); color: #ffc0c6; border-radius: 10px; padding: 12px 14px; font-size: 12px; }
+.cnc-candidate-footnote { margin-top: 30px; color: #73869a; font-size: 10px; line-height: 1.6; }
+.cnc-interview-shell { width: min(100%, 1040px); }
+.cnc-interview-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.cnc-interview-header h1 { color: #f1f5f8; margin: 22px 0 6px; font-size: clamp(26px,4vw,38px); letter-spacing: -.04em; }
+.cnc-interview-header p { color: #91a6ba; font-size: 12px; }
+.cnc-interview-time { border: 1px solid #2a4154; border-radius: 12px; padding: 12px 15px; min-width: 130px; text-align: right; }
+.cnc-interview-time span { display: block; color: #79d7c4; font-size: 9px; font-weight: 900; letter-spacing: .12em; }
+.cnc-interview-time strong { display: block; margin-top: 5px; text-transform: capitalize; font-size: 12px; }
+.cnc-interview-progress { display: flex; gap: 12px; margin: 24px 0; border-top: 1px solid #2a3b4e; border-bottom: 1px solid #2a3b4e; padding: 15px 0; }
+.cnc-interview-progress div { display: flex; flex-direction: column; gap: 3px; min-width: 120px; }
+.cnc-interview-progress strong { font-size: 18px; }
+.cnc-interview-progress span { font-size: 10px; color: #8ea2b7; }
+.cnc-question-card { border: 1px solid #33495d; background: rgba(5,13,22,.48); padding: clamp(18px,3vw,30px); border-radius: 17px; }
+.cnc-question-meta { display: flex; flex-wrap: wrap; gap: 10px; color: #79d7c4; font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.cnc-question-meta span + span { border-left: 1px solid #3a4c5e; padding-left: 10px; }
+.cnc-question-card h2 { color: #eff5f8; margin: 22px 0; font-size: clamp(20px,3vw,29px); line-height: 1.4; letter-spacing: -.025em; }
+.cnc-voice-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; }
+.cnc-answer-label { display: block; color: #b8c7d5; font-size: 12px; font-weight: 800; margin-bottom: 8px; }
+.cnc-question-card textarea { width: 100%; min-height: 160px; resize: vertical; color: #edf3f8; background: #0a1521; border: 1px solid #34485b; border-radius: 12px; padding: 15px; font: inherit; font-size: 13px; line-height: 1.7; box-sizing: border-box; }
+.cnc-question-card textarea:focus { outline: 2px solid rgba(121,215,196,.25); border-color: #79d7c4; }
+.cnc-interim-caption { margin-top: 8px; color: #91a6ba; font-size: 11px; }
+.cnc-interim-caption span { color: #79d7c4; font-weight: 800; margin-right: 6px; }
+.cnc-question-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 15px; }
+.cnc-question-footer small { color: #8094a8; font-size: 10px; line-height: 1.5; }
+.cnc-waiting-card { border: 1px solid #31475a; background: #0d1825; border-radius: 16px; padding: 30px; text-align: center; margin-top: 22px; }
+.cnc-waiting-card button { margin-top: 18px; }
+.cnc-interview-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; color: #768a9e; font-size: 10px; }
+.cnc-text-button { border: 0; background: transparent; color: #efb2b5; cursor: pointer; font-size: 11px; font-weight: 800; }
+@media(max-width:620px) {
+ .cnc-candidate-page { padding: 15px 10px 35px; }
+ .cnc-candidate-steps { grid-template-columns: 1fr; }
+ .cnc-interview-header { flex-direction: column; }
+ .cnc-interview-time { text-align: left; }
+ .cnc-interview-progress { flex-wrap: wrap; }
+ .cnc-question-footer, .cnc-interview-footer { align-items: stretch; flex-direction: column; }
+ .cnc-question-footer button { width: 100%; }
+}
+
+
+.cnc-interview-time small { display: block; color: #8ea2b7; margin-top: 4px; text-transform: capitalize; font-size: 9px; }
+.cnc-interview-time strong { font-variant-numeric: tabular-nums; }
+.cnc-candidate-report { margin-top: 20px; }
+.cnc-report-pending { margin-top: 18px; border-top: 1px solid #304355; padding-top: 15px; }
+.cnc-report-pending p { color: #9db0c3; font-size: 11px; line-height: 1.6; margin-bottom: 12px; }
+.cnc-report-competencies { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+.cnc-report-competencies article { background: #0b1622; border: 1px solid #2f4255; border-radius: 12px; padding: 13px; }
+.cnc-report-competencies article > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cnc-report-competencies article strong { color: #edf3f8; font-size: 12px; }
+.cnc-report-competencies article > small { display: block; color: #8ea2b7; font-size: 9px; margin-top: 7px; }
+.cnc-report-competencies article p { color: #c1cedb; font-size: 11px; line-height: 1.6; margin: 8px 0 0; }
+.cnc-report-competencies .cnc-pipeline-status { font-size: 8px; }
+
+
+.cnc-simulation-card { width: 100%; margin: 18px 0; padding: clamp(18px,3vw,30px); border: 1px solid #33495d; background: rgba(5,13,22,.48); border-radius: 17px; box-sizing: border-box; }
+.cnc-simulation-card h2 { color: #eff5f8; margin: 18px 0 10px; font-size: clamp(20px,3vw,27px); }
+.cnc-simulation-instructions { color: #a9bac9; font-size: 12px; line-height: 1.7; }
+.cnc-simulation-scenario { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin: 17px 0; }
+.cnc-scenario-block { min-width: 0; padding: 12px; border-radius: 11px; background: #0b1622; border: 1px solid #2d4154; }
+.cnc-scenario-block strong, .cnc-simulation-deliverables > strong { display: block; color: #79d7c4; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.cnc-scenario-block p, .cnc-scenario-block li { color: #c2cfda; font-size: 10px; line-height: 1.65; overflow-wrap: anywhere; }
+.cnc-scenario-block ul, .cnc-simulation-deliverables ul { margin: 0; padding-left: 17px; }
+.cnc-simulation-deliverables { padding: 13px; border: 1px solid #35495d; border-radius: 11px; margin: 13px 0 19px; }
+.cnc-simulation-deliverables li { color: #c2cfda; font-size: 10px; line-height: 1.7; }
+.cnc-simulation-deliverables small { display: block; color: #8ea2b7; font-size: 9px; margin-top: 10px; }
+.cnc-simulation-card textarea { width: 100%; min-height: 150px; resize: vertical; color: #edf3f8; background: #0a1521; border: 1px solid #34485b; border-radius: 12px; padding: 15px; font: inherit; font-size: 13px; line-height: 1.7; box-sizing: border-box; }
+.cnc-simulation-card textarea:focus { outline: 2px solid rgba(121,215,196,.25); border-color: #79d7c4; }
+@media(max-width:620px) { .cnc-simulation-scenario { grid-template-columns: 1fr; } }

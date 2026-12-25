@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CrackNCode: Backend API (port 5000)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "CrackNCode: Company Portal (port 5174)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/company-portal" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "CrackNCode: Employee Portal (port 5175)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/employee-portal" },
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
