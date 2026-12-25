@@ -37,6 +37,13 @@ function selectNextAction({
   if (elapsed >= budget) return { type: "complete", reason: "time_budget_exhausted" };
 
   const lastTurn = turns.slice().sort((a,b)=>(b.turnNumber||0)-(a.turnNumber||0))[0];
+  if (lastTurn && lastTurn.responseText && lastTurn.evaluationStatus === "pending_review") {
+    return {
+      type: "await_evaluation",
+      competencyCode: lastTurn.competencyCode,
+      reason: "response_waiting_for_evidence_review"
+    };
+  }
   if (lastTurn && lastTurn.responseText && Number(lastTurn.transcriptConfidence) < LOW_TRANSCRIPT_CONFIDENCE) {
     return {
       type: "clarify_transcript",
@@ -120,10 +127,10 @@ function selectNextAction({
 
 function validateControllerAction(action, blueprint, session) {
   const allowed = new Set([
-    "ask_anchor","ask_probe","ask_application","ask_challenge","clarify_transcript","complete"
+    "ask_anchor","ask_probe","ask_application","ask_challenge","clarify_transcript","await_evaluation","complete"
   ]);
   if (!action || !allowed.has(action.type)) throw new Error("Controller returned an unsupported action.");
-  if (action.type === "complete") return action;
+  if (action.type === "complete" || action.type === "await_evaluation") return action;
   const competency = blueprint.competencies.find(c => c.code === action.competencyCode);
   if (!competency) throw new Error("Controller selected a competency outside the approved blueprint.");
   if (action.prompt && action.prompt.length > 1200) throw new Error("Prompt exceeds the allowed length.");
