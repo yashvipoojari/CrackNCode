@@ -37,14 +37,8 @@ function selectNextAction({
   if (elapsed >= budget) return { type: "complete", reason: "time_budget_exhausted" };
 
   const lastTurn = turns.slice().sort((a,b)=>(b.turnNumber||0)-(a.turnNumber||0))[0];
-  if (lastTurn && lastTurn.responseText && lastTurn.evaluationStatus === "pending_review") {
-    return {
-      type: "await_evaluation",
-      competencyCode: lastTurn.competencyCode,
-      reason: "response_waiting_for_evidence_review"
-    };
-  }
-  if (lastTurn && lastTurn.responseText && Number(lastTurn.transcriptConfidence) < LOW_TRANSCRIPT_CONFIDENCE) {
+  if (lastTurn && lastTurn.responseText && lastTurn.transcriptConfidence != null &&
+      Number(lastTurn.transcriptConfidence) < LOW_TRANSCRIPT_CONFIDENCE) {
     return {
       type: "clarify_transcript",
       competencyCode: lastTurn.competencyCode,
@@ -52,6 +46,13 @@ function selectNextAction({
       prompt: "I may not have captured that accurately. Could you repeat or clarify your last answer?",
       reason: "low_transcript_confidence",
       difficultyLevel: lastTurn.difficultyLevel || 1
+    };
+  }
+  if (lastTurn && lastTurn.responseText && lastTurn.evaluationStatus === "pending_review") {
+    return {
+      type: "await_evaluation",
+      competencyCode: lastTurn.competencyCode,
+      reason: "response_waiting_for_evidence_review"
     };
   }
 
