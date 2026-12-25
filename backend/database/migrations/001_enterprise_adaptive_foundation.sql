@@ -122,24 +122,6 @@ create table if not exists public.cnc_work_simulations (
 create index if not exists cnc_work_simulations_blueprint_idx
   on public.cnc_work_simulations(blueprint_id,active);
 
-create table if not exists public.cnc_work_submissions (
-  id uuid primary key default gen_random_uuid(),
-  simulation_id uuid not null references public.cnc_work_simulations(id) on delete restrict,
-  session_id uuid not null references public.cnc_interview_sessions(id) on delete cascade,
-  candidate_user_id uuid not null references auth.users(id) on delete restrict,
-  response jsonb not null,
-  status text not null default 'pending_review' check (status in ('pending_review','reviewed')),
-  submitted_at timestamptz not null default now(),
-  reviewer_user_id uuid references auth.users(id) on delete set null,
-  reviewed_at timestamptz,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  unique (simulation_id,session_id)
-);
-
-create index if not exists cnc_work_submissions_session_idx
-  on public.cnc_work_submissions(session_id,status,submitted_at desc);
-
 create table if not exists public.cnc_interview_sessions (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.cnc_organizations(id) on delete cascade,
@@ -157,6 +139,24 @@ create table if not exists public.cnc_interview_sessions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create table if not exists public.cnc_work_submissions (
+  id uuid primary key default gen_random_uuid(),
+  simulation_id uuid not null references public.cnc_work_simulations(id) on delete restrict,
+  session_id uuid not null references public.cnc_interview_sessions(id) on delete cascade,
+  candidate_user_id uuid not null references auth.users(id) on delete restrict,
+  response jsonb not null,
+  status text not null default 'pending_review' check (status in ('pending_review','reviewed')),
+  submitted_at timestamptz not null default now(),
+  reviewer_user_id uuid references auth.users(id) on delete set null,
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (simulation_id,session_id)
+);
+
+create index if not exists cnc_work_submissions_session_idx
+  on public.cnc_work_submissions(session_id,status,submitted_at desc);
 
 create index if not exists cnc_interview_sessions_org_idx
   on public.cnc_interview_sessions(organization_id, status, created_at desc);
