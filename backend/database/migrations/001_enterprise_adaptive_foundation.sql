@@ -582,11 +582,18 @@ using (
 drop policy if exists cnc_reports_read on public.cnc_assessment_reports;
 create policy cnc_reports_read on public.cnc_assessment_reports
 for select to authenticated
-using (exists (
- select 1 from public.cnc_interview_sessions s
- where s.id = session_id
- and (s.candidate_user_id = auth.uid() or private.cnc_is_org_member(s.organization_id))
-));
+using (
+  status = 'released'
+  and exists (
+    select 1 from public.cnc_interview_sessions s
+    where s.id = session_id and s.candidate_user_id = auth.uid()
+  )
+  or exists (
+    select 1 from public.cnc_interview_sessions s
+    where s.id = session_id
+      and private.cnc_is_org_member(s.organization_id)
+  )
+);
 
 drop policy if exists cnc_audit_read on public.cnc_audit_events;
 create policy cnc_audit_read on public.cnc_audit_events
@@ -1114,3 +1121,210 @@ $$;
 
 revoke all on function public.cnc_complete_candidate_interview(uuid) from public, anon, authenticated;
 grant execute on function public.cnc_complete_candidate_interview(uuid) to authenticated;
+
+
+-- Evidence report lifecycle. Reports are evidence led; no aggregate hireability
+-- score is computed here. Candidate access is limited to released reports.
+create or replace function public.cnc_generate_assessment_report(p_session_id uuid)
+returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_session public.cnc_interview_sessions%rowtype;
+  v_job public.cnc_job_requisitions%rowtype;
+  v_blueprint public.cnc_job_blueprints%rowtype;
+  v_report jsonb;
+  v_report_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+
+  select * into v_session
+  from public.cnc_interview_sessions
+  where id=p_session_id;
+
+  if v_session.id is null then raise exception 'Interview session not found'; end if;
+  if v_session.status <> 'completed' then raise exception 'Interview must be completed before report generation'; end if;
+  if not private.cnc_has_org_role(v_session.organization_id,array['owner','admin','hiring_manager','reviewer']) then
+    raise exception 'Reviewer permissions are required';
+  end if;
+
+  select * into v_job from public.cnc_job_requisitions where id=v_session.job_id;
+  select * into v_blueprint from public.cnc_job_blueprints where id=v_session.blueprint_id;
+
+  select jsonb_build_object(
+    'schema_version','1.0',
+    'session_id',v_session.id,
+    'job',jsonb_build_object(
+      'id',v_job.id,
+      'title',v_job.title,
+      'job_family',v_job.job_family,
+      'seniority',v_job.seniority
+    ),
+    'blueprint',jsonb_build_object(
+      'id',v_blueprint.id,
+      'version',v_blueprint.version,
+      'approved_at',v_blueprint.approved_at
+    ),
+    'generated_at',now(),
+    'completed_at',v_session.completed_at,
+    'competencies',coalesce((
+      select jsonb_agg(
+        jsonb_build_object(
+          'code',d.code,
+          'name',d.name,
+          'importance',bc.importance,
+          'minimum_level',bc.minimum_level,
+          'weight',bc.weight,
+          'evidence_status',
+            case
+              when coalesce(ev.evidence_count,0)=0 then 'not_assessed'
+              when ev.latest_status='insufficient' then 'insufficient_evidence'
+              else ev.latest_status
+            end,
+          'evidence_count',coalesce(ev.evidence_count,0),
+          'latest_proficiency_level',ev.latest_level,
+          'latest_confidence',ev.latest_confidence,
+          'latest_summary',ev.latest_summary,
+          'evidence',coalesce(ev.evidence_items,'[]'::jsonb)
+        ) order by bc.sort_order
+      )
+      from public.cnc_blueprint_competencies bc
+      join public.cnc_competency_definitions d on d.id=bc.competency_id
+      left join lateral (
+        select
+          count(*) as evidence_count,
+          (array_agg(e.status order by e.created_at desc))[1] as latest_status,
+          (array_agg(e.proficiency_level order by e.created_at desc))[1] as latest_level,
+          (array_agg(e.confidence order by e.created_at desc))[1] as latest_confidence,
+          (array_agg(e.summary order by e.created_at desc))[1] as latest_summary,
+          jsonb_agg(
+            jsonb_build_object(
+              'status',e.status,
+              'proficiency_level',e.proficiency_level,
+              'confidence',e.confidence,
+              'summary',e.summary,
+              'supporting_excerpt',e.supporting_excerpt,
+              'evaluator_version',e.evaluator_version,
+              'reviewed_at',e.reviewed_at
+            ) order by e.created_at
+          ) as evidence_items
+        from public.cnc_evidence_records e
+        where e.session_id=v_session.id
+          and e.blueprint_competency_id=bc.id
+      ) ev on true
+      where bc.blueprint_id=v_blueprint.id
+    ),'[]'::jsonb),
+    'turns',coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'turn_number',t.turn_number,
+        'competency_code',t.competency_code,
+        'question_type',t.question_type,
+        'prompt',t.prompt,
+        'response_text',t.response_text,
+        'transcript_confidence',t.transcript_confidence,
+        'evaluation_status',t.evaluation_status,
+        'evaluation',t.evaluation
+      ) order by t.turn_number)
+      from public.cnc_interview_turns t
+      where t.session_id=v_session.id
+    ),'[]'::jsonb),
+    'governance',jsonb_build_object(
+      'decision_owner','human_reviewer',
+      'automated_hiring_decision',false,
+      'voice_accent_or_emotion_scoring',false
+    )
+  ) into v_report;
+
+  insert into public.cnc_assessment_reports(session_id,report,status,generated_at)
+  values (v_session.id,v_report,'draft',now())
+  on conflict (session_id) do update
+    set report=excluded.report,generated_at=excluded.generated_at
+    where public.cnc_assessment_reports.status='draft'
+  returning id into v_report_id;
+
+  if v_report_id is null then
+    raise exception 'This report has already moved beyond draft and cannot be regenerated';
+  end if;
+
+  insert into public.cnc_audit_events(
+    organization_id,actor_user_id,action,resource_type,resource_id,metadata
+  ) values (
+    v_session.organization_id,auth.uid(),'report.generated','assessment_report',v_report_id,
+    jsonb_build_object('session_id',v_session.id)
+  );
+
+  return jsonb_build_object('report_id',v_report_id,'status','draft','report',v_report);
+end;
+$$;
+
+create or replace function public.cnc_review_assessment_report(p_report_id uuid)
+returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_session public.cnc_interview_sessions%rowtype;
+  v_report public.cnc_assessment_reports%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  select * into v_report from public.cnc_assessment_reports where id=p_report_id for update;
+  if v_report.id is null then raise exception 'Assessment report not found'; end if;
+  select * into v_session from public.cnc_interview_sessions where id=v_report.session_id;
+  if not private.cnc_has_org_role(v_session.organization_id,array['owner','admin','hiring_manager','reviewer']) then
+    raise exception 'Reviewer permissions are required';
+  end if;
+  if v_report.status <> 'draft' then raise exception 'Only draft reports can be reviewed'; end if;
+
+  update public.cnc_assessment_reports
+  set status='reviewed',reviewed_by=auth.uid(),reviewed_at=now()
+  where id=p_report_id;
+
+  insert into public.cnc_audit_events(
+    organization_id,actor_user_id,action,resource_type,resource_id
+  ) values (
+    v_session.organization_id,auth.uid(),'report.reviewed','assessment_report',p_report_id
+  );
+
+  return jsonb_build_object('report_id',p_report_id,'status','reviewed');
+end;
+$$;
+
+create or replace function public.cnc_release_assessment_report(p_report_id uuid)
+returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_session public.cnc_interview_sessions%rowtype;
+  v_report public.cnc_assessment_reports%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  select * into v_report from public.cnc_assessment_reports where id=p_report_id for update;
+  if v_report.id is null then raise exception 'Assessment report not found'; end if;
+  select * into v_session from public.cnc_interview_sessions where id=v_report.session_id;
+  if not private.cnc_has_org_role(v_session.organization_id,array['owner','admin','hiring_manager']) then
+    raise exception 'Only an owner, admin or hiring manager can release a report';
+  end if;
+  if v_report.status <> 'reviewed' then raise exception 'A report must be reviewed before release'; end if;
+
+  update public.cnc_assessment_reports
+  set status='released',released_at=now()
+  where id=p_report_id;
+
+  insert into public.cnc_audit_events(
+    organization_id,actor_user_id,action,resource_type,resource_id
+  ) values (
+    v_session.organization_id,auth.uid(),'report.released','assessment_report',p_report_id
+  );
+
+  return jsonb_build_object('report_id',p_report_id,'status','released');
+end;
+$$;
+
+revoke all on function public.cnc_generate_assessment_report(uuid) from public, anon, authenticated;
+revoke all on function public.cnc_review_assessment_report(uuid) from public, anon, authenticated;
+revoke all on function public.cnc_release_assessment_report(uuid) from public, anon, authenticated;
+grant execute on function public.cnc_generate_assessment_report(uuid) to authenticated;
+grant execute on function public.cnc_review_assessment_report(uuid) to authenticated;
+grant execute on function public.cnc_release_assessment_report(uuid) to authenticated;
