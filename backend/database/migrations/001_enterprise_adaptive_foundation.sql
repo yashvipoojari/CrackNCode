@@ -497,6 +497,14 @@ for update to authenticated
 using (public.cnc_has_org_role(organization_id,array['owner','admin','recruiter','hiring_manager']))
 with check (public.cnc_has_org_role(organization_id,array['owner','admin','recruiter','hiring_manager']));
 
+drop policy if exists cnc_jobs_candidate_read on public.cnc_job_requisitions;
+create policy cnc_jobs_candidate_read on public.cnc_job_requisitions
+for select to authenticated
+using (exists (
+  select 1 from public.cnc_interview_sessions s
+  where s.job_id = id and s.candidate_user_id = auth.uid()
+));
+
 drop policy if exists cnc_blueprints_read on public.cnc_job_blueprints;
 create policy cnc_blueprints_read on public.cnc_job_blueprints
 for select to authenticated
