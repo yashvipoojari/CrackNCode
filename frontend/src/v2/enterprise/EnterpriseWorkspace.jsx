@@ -49,7 +49,7 @@ function ReviewItem({ item, organizationId, onReviewed }) {
         method: "POST",
         body: JSON.stringify({
           status,
-          proficiencyLevel: Number(level),
+          proficiencyLevel: status === "insufficient" ? null : Number(level),
           confidence: Number(confidence),
           summary,
           supportingExcerpt: item.turn.response_text
@@ -83,7 +83,7 @@ function ReviewItem({ item, organizationId, onReviewed }) {
             </select>
           </label>
           <label>Proficiency level
-            <select value={level} onChange={e=>setLevel(Number(e.target.value))}>
+            <select value={level} disabled={status === "insufficient"} onChange={e=>setLevel(Number(e.target.value))}>
               <option value={1}>1 · Foundational</option>
               <option value={2}>2 · Developing</option>
               <option value={3}>3 · Meets role</option>
