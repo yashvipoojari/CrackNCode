@@ -87,3 +87,19 @@
 .cnc-report-competencies article > small { display: block; color: #8ea2b7; font-size: 9px; margin-top: 7px; }
 .cnc-report-competencies article p { color: #c1cedb; font-size: 11px; line-height: 1.6; margin: 8px 0 0; }
 .cnc-report-competencies .cnc-pipeline-status { font-size: 8px; }
+
+
+.cnc-simulation-card { width: 100%; margin: 18px 0; padding: clamp(18px,3vw,30px); border: 1px solid #33495d; background: rgba(5,13,22,.48); border-radius: 17px; box-sizing: border-box; }
+.cnc-simulation-card h2 { color: #eff5f8; margin: 18px 0 10px; font-size: clamp(20px,3vw,27px); }
+.cnc-simulation-instructions { color: #a9bac9; font-size: 12px; line-height: 1.7; }
+.cnc-simulation-scenario { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin: 17px 0; }
+.cnc-scenario-block { min-width: 0; padding: 12px; border-radius: 11px; background: #0b1622; border: 1px solid #2d4154; }
+.cnc-scenario-block strong, .cnc-simulation-deliverables > strong { display: block; color: #79d7c4; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.cnc-scenario-block p, .cnc-scenario-block li { color: #c2cfda; font-size: 10px; line-height: 1.65; overflow-wrap: anywhere; }
+.cnc-scenario-block ul, .cnc-simulation-deliverables ul { margin: 0; padding-left: 17px; }
+.cnc-simulation-deliverables { padding: 13px; border: 1px solid #35495d; border-radius: 11px; margin: 13px 0 19px; }
+.cnc-simulation-deliverables li { color: #c2cfda; font-size: 10px; line-height: 1.7; }
+.cnc-simulation-deliverables small { display: block; color: #8ea2b7; font-size: 9px; margin-top: 10px; }
+.cnc-simulation-card textarea { width: 100%; min-height: 150px; resize: vertical; color: #edf3f8; background: #0a1521; border: 1px solid #34485b; border-radius: 12px; padding: 15px; font: inherit; font-size: 13px; line-height: 1.7; box-sizing: border-box; }
+.cnc-simulation-card textarea:focus { outline: 2px solid rgba(121,215,196,.25); border-color: #79d7c4; }
+@media(max-width:620px) { .cnc-simulation-scenario { grid-template-columns: 1fr; } }
