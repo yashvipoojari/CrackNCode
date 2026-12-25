@@ -221,7 +221,7 @@ router.post("/organizations/:organizationId/jobs/:jobId/invitations", async (req
       p_expires_at: expiresAt
     });
 
-    const frontendBase = (process.env.CANDIDATE_APP_URL || (process.env.FRONTEND_URL || "http://localhost:5173").split(",")[0])
+    const frontendBase = (process.env.CANDIDATE_APP_URL || process.env.EMPLOYEE_PORTAL_URL || "http://localhost:5175")
       .trim().replace(/\/+$/, "");
     res.status(201).json({
       invitation: result,
