@@ -170,6 +170,40 @@ Some features also depend on your Supabase project, its configured tables, and l
 - Use strong secrets outside local development.
 - Treat uploaded resumes and interview transcripts as personal information; use test data when evaluating the project.
 
+## Enterprise adaptive foundation (v2)
+
+The enterprise redevelopment is being built on the separate branch `redevelopment/enterprise-adaptive-foundation` so the current application remains intact while the new workflows are developed and tested.
+
+### Current foundation slice
+
+- Product requirements and architecture: `docs/product/PRD-v2.md`, `docs/architecture/architecture-v2.md`
+- Adaptive interview state machine: `docs/architecture/adaptive-interview-state-machine.md`
+- Rule-based job blueprint analyser: `backend/v2/domain/job-blueprint.js`
+- Deterministic adaptive controller: `backend/v2/domain/adaptive-interview.js`
+- Authenticated enterprise API: `/api/v2`
+- Company workspace and job blueprint review: `/enterprise`
+- Non-destructive Supabase schema: `backend/database/migrations/001_enterprise_adaptive_foundation.sql`
+
+### Local setup for the v2 workspace
+
+1. Apply the SQL migration to a **development Supabase project first** using the Supabase SQL Editor. Review the migration before applying it; it creates new `cnc_*` tables and does not delete or rewrite the existing application tables.
+2. Configure the backend with `SUPABASE_URL` and `SUPABASE_ANON_KEY`. These are the project URL and public anon/publishable key; do not use a service-role key.
+3. Configure the frontend with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and optionally `VITE_API_URL=http://localhost:5000`.
+4. Start the backend and frontend in separate terminals.
+5. Sign in and open `http://localhost:5173/enterprise`.
+
+The initial job analyser uses deterministic role templates and keywords. It creates a **draft** blueprint and explicitly requires hiring-manager review. It does not claim to perform AI-based competency scoring. The adaptive controller is deterministic and tested independently; connecting a validated evaluator and streaming voice provider is a later phase.
+
+### Tests
+
+From the backend directory:
+
+```bash
+npm test
+```
+
+The GitHub Actions workflow `.github/workflows/enterprise-foundation.yml` runs backend domain tests and the frontend production build.
+ 
 ## Project status
 
 CrackNCode is maintained as a full-stack project. The repository contains the frontend and backend source code; running it locally requires the external services and environment configuration described above.
