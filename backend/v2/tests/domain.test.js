@@ -112,7 +112,7 @@ test("adaptive controller asks for transcript clarification before evaluation", 
 test("adaptive controller completes when time or turn budget is exhausted", () => {
   const blueprint = makeBlueprint();
   const byTime = selectNextAction({
-    blueprint, session:{status:"in_progress",startedAt:Date.now()-2500,timeBudgetSeconds:2400}
+    blueprint, session:{status:"in_progress",startedAt:Date.now()-(2500*1000),timeBudgetSeconds:2400}
   });
   const byTurns = selectNextAction({
     blueprint, turns:Array.from({length:12},(_,i)=>({turnNumber:i+1})),
