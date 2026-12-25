@@ -134,6 +134,7 @@ export default function CandidateInterview() {
     setError("");
     const recognition = new SpeechRecognition();
     recognition.lang = language;
+    recognition.lastConfidence = null;
     recognition.continuous = true;
     recognition.interimResults = true;
     recognitionRef.current = recognition;
@@ -262,7 +263,7 @@ export default function CandidateInterview() {
               )}
             </div>
             <label className="cnc-answer-label" htmlFor="candidate-answer">Your answer / live transcript</label>
-            <textarea id="candidate-answer" value={answer} onChange={e => setAnswer(e.target.value)} rows={7} placeholder="Your spoken answer will appear here. You can also type or correct your response." />
+            <textarea id="candidate-answer" value={answer} onChange={e => { setAnswer(e.target.value); if (recognitionRef.current) recognitionRef.current.lastConfidence = null; }} rows={7} placeholder="Your spoken answer will appear here. You can also type or correct your response." />
             {interim && <div className="cnc-interim-caption"><span>Listening</span> {interim}</div>}
             <div className="cnc-question-footer">
               <small>Your transcript is editable before submission. It is not scored solely by speech recognition.</small>
