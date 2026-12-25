@@ -351,6 +351,14 @@ declare
   v_competency jsonb;
   v_competency_id uuid;
   v_competency_family text;
+  v_sim_competency_id uuid;
+  v_sim_competency_code text;
+  v_sim_task_key text;
+  v_sim_title text;
+  v_sim_type text;
+  v_sim_instructions text;
+  v_sim_scenario jsonb;
+  v_sim_deliverables text[];
   v_index integer := 0;
 begin
   if auth.uid() is null then
@@ -413,11 +421,138 @@ begin
     v_index := v_index + 1;
   end loop;
 
+  if p_job_family = 'technology' then
+    select d.id,d.code into v_sim_competency_id,v_sim_competency_code
+    from public.cnc_blueprint_competencies bc
+    join public.cnc_competency_definitions d on d.id=bc.competency_id
+    where bc.blueprint_id=v_blueprint_id
+    order by case d.code
+      when 'debugging_testing' then 1
+      when 'api_engineering' then 2
+      when 'problem_solving' then 3
+      else 4
+    end,bc.sort_order
+    limit 1;
+
+    v_sim_task_key := 'technology-incident-v1';
+    v_sim_title := 'Production incident: duplicate order creation';
+    v_sim_type := 'debugging_case';
+    v_sim_instructions := 'Investigate the incident evidence. Explain the most likely root cause, propose a safe technical fix, define tests that would catch the failure, and describe rollout and monitoring. State assumptions and any missing information you would request.';
+    v_sim_deliverables := array[
+      'Root-cause hypothesis linked to the supplied evidence',
+      'Proposed code, API or data-layer change and its trade-offs',
+      'Test plan covering retry, timeout and concurrency edge cases',
+      'Safe rollout, monitoring and recovery plan'
+    ];
+    v_sim_scenario := jsonb_build_object(
+      'context','A production order API occasionally creates two orders for one customer action. The client reports a timeout and retries the request.',
+      'observations',jsonb_build_array(
+        '10:14:02 POST /orders received; request_id=req-81; no idempotency key present',
+        '10:14:02 database INSERT committed; order_id=ord-410',
+        '10:14:07 gateway timed out before the client received the response',
+        '10:14:08 client retried POST /orders with a new request_id=req-82',
+        '10:14:08 database INSERT committed again; order_id=ord-411',
+        '10:14:09 both orders were confirmed and sent to fulfilment'
+      ),
+      'constraints',jsonb_build_array(
+        'Existing mobile clients cannot all be upgraded immediately',
+        'Order creation must remain available during the fix',
+        'The platform uses a relational database and REST API'
+      ),
+      'candidate_guidance','You do not need to execute code. Explain the implementation and validation plan as if presenting a pull request.'
+    );
+  else
+    select d.id,d.code into v_sim_competency_id,v_sim_competency_code
+    from public.cnc_blueprint_competencies bc
+    join public.cnc_competency_definitions d on d.id=bc.competency_id
+    where bc.blueprint_id=v_blueprint_id
+    order by case d.code
+      when 'financial_acumen' then 1
+      when 'requirements_analysis' then 2
+      when 'data_interpretation' then 3
+      when 'process_analysis' then 4
+      when 'problem_solving' then 5
+      else 6
+    end,bc.sort_order
+    limit 1;
+
+    if v_sim_competency_code = 'financial_acumen' then
+      v_sim_task_key := 'finance-payment-reconciliation-v1';
+      v_sim_title := 'SAP S/4HANA payment proposal discrepancy';
+      v_sim_type := 'finance_case';
+      v_sim_instructions := 'Investigate why an open vendor invoice appears in accounts payable ageing but is excluded from an automatic payment proposal. Identify the checks you would perform, separate master-data, transaction and configuration causes, propose a controlled resolution, and define how you would test and document the result.';
+      v_sim_deliverables := array[
+        'Ordered investigation steps and evidence to inspect',
+        'Likely master-data, document and configuration causes',
+        'Controlled resolution with segregation-of-duties considerations',
+        'Test cases and reconciliation evidence for sign-off'
+      ];
+      v_sim_scenario := jsonb_build_object(
+        'context','A finance team reports that a vendor invoice is open and due, but it does not appear in the automatic payment proposal in SAP S/4HANA.',
+        'facts',jsonb_build_array(
+          'Company code: 1000',
+          'Invoice document is posted and appears in vendor line items',
+          'Baseline due date is today',
+          'Payment proposal excludes the invoice',
+          'The invoice line shows payment block B',
+          'Vendor master payment method differs from the method expected by the payment run'
+        ),
+        'constraints',jsonb_build_array(
+          'Do not remove a payment block without authorisation',
+          'Keep an audit trail of configuration and master-data changes',
+          'The business needs an explanation before the next payment run'
+        )
+      );
+    else
+      v_sim_task_key := 'business-onboarding-analysis-v1';
+      v_sim_title := 'Customer onboarding conversion has dropped';
+      v_sim_type := 'business_case';
+      v_sim_instructions := 'Act as the business analyst. Clarify the problem and stakeholders, interpret the supplied funnel data, identify what you would validate before recommending a change, write one user story with testable acceptance criteria, and define measures for a controlled pilot.';
+      v_sim_deliverables := array[
+        'Clarifying questions and stakeholder map',
+        'Current-state findings and data-quality checks',
+        'User story with testable acceptance criteria',
+        'Prioritised recommendation and pilot success measures'
+      ];
+      v_sim_scenario := jsonb_build_object(
+        'context','A subscription business reports a drop in customer onboarding conversion and asks for a new onboarding workflow within two weeks.',
+        'funnel',jsonb_build_array(
+          jsonb_build_object('step','Started signup','previous_period',10000,'current_period',10000),
+          jsonb_build_object('step','Verified email','previous_period',8200,'current_period',7900),
+          jsonb_build_object('step','Completed profile','previous_period',7100,'current_period',6200),
+          jsonb_build_object('step','Activated account','previous_period',6400,'current_period',5100)
+        ),
+        'conflicting_evidence',jsonb_build_array(
+          'CRM dashboard shows activation conversion of 51%',
+          'Finance report shows 56% for the same month',
+          'A tracking event was renamed during the reporting period'
+        ),
+        'constraints',jsonb_build_array(
+          'Only one engineering team is available',
+          'The reporting discrepancy is not yet resolved',
+          'The business wants measurable improvement without increasing fraud risk'
+        )
+      );
+    end if;
+  end if;
+
+  if v_sim_competency_id is null then
+    raise exception 'No approved competency is available for the work simulation';
+  end if;
+
+  insert into public.cnc_work_simulations(
+    job_id,blueprint_id,competency_id,task_key,title,work_type,instructions,
+    scenario,expected_deliverables,ai_policy,duration_seconds,created_by
+  ) values (
+    v_job_id,v_blueprint_id,v_sim_competency_id,v_sim_task_key,v_sim_title,v_sim_type,
+    v_sim_instructions,v_sim_scenario,v_sim_deliverables,'permitted',1200,auth.uid()
+  );
+
   insert into public.cnc_audit_events(
     organization_id, actor_user_id, action, resource_type, resource_id, metadata
   ) values (
     p_organization_id, auth.uid(), 'job.blueprint.created', 'job_requisition', v_job_id,
-    jsonb_build_object('blueprint_id',v_blueprint_id,'version',1)
+    jsonb_build_object('blueprint_id',v_blueprint_id,'version',1,'work_simulation_key',v_sim_task_key)
   );
 
   return jsonb_build_object(
