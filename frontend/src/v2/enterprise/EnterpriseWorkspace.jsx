@@ -32,11 +32,93 @@ async function apiRequest(path, options = {}) {
 
 const IMPORTANCE_OPTIONS = ["critical", "high", "medium", "low"];
 
+function ReviewItem({ item, organizationId, onReviewed }) {
+  const [status, setStatus] = useState("partial");
+  const [level, setLevel] = useState(2);
+  const [confidence, setConfidence] = useState(0.8);
+  const [summary, setSummary] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submitReview(event) {
+    event.preventDefault();
+    setError("");
+    setSaving(true);
+    try {
+      await apiRequest(`/organizations/${organizationId}/interviews/${item.sessionId}/turns/${item.turn.id}/review`, {
+        method: "POST",
+        body: JSON.stringify({
+          status,
+          proficiencyLevel: Number(level),
+          confidence: Number(confidence),
+          summary,
+          supportingExcerpt: item.turn.response_text
+        })
+      });
+      await onReviewed();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <article className="cnc-review-card">
+      <div className="cnc-review-top">
+        <div><strong>{item.candidateEmail || item.candidateUserId}</strong><small>{item.jobTitle} · {item.turn.competency_code?.replaceAll("_"," ")}</small></div>
+        <span>Turn {item.turn.turn_number}</span>
+      </div>
+      <div className="cnc-review-question"><b>Question</b><p>{item.turn.prompt}</p></div>
+      <div className="cnc-review-answer"><b>Candidate response</b><p>{item.turn.response_text}</p></div>
+      <small className="cnc-review-meta">Transcript confidence: {item.turn.transcript_confidence == null ? "Not provided" : `${Math.round(item.turn.transcript_confidence * 100)}%`}</small>
+      <form onSubmit={submitReview} className="cnc-review-form">
+        <div className="cnc-two-fields">
+          <label>Evidence status
+            <select value={status} onChange={e=>setStatus(e.target.value)}>
+              <option value="insufficient">Insufficient evidence</option>
+              <option value="partial">Partially demonstrated</option>
+              <option value="demonstrated">Demonstrated</option>
+              <option value="not_demonstrated">Not demonstrated</option>
+            </select>
+          </label>
+          <label>Proficiency level
+            <select value={level} onChange={e=>setLevel(Number(e.target.value))}>
+              <option value={1}>1 · Foundational</option>
+              <option value={2}>2 · Developing</option>
+              <option value={3}>3 · Meets role</option>
+              <option value={4}>4 · Advanced</option>
+            </select>
+          </label>
+        </div>
+        <label>Evidence summary
+          <textarea value={summary} onChange={e=>setSummary(e.target.value)} rows={3} maxLength={2000} placeholder="Describe what the candidate demonstrated, with specific supporting details." required/>
+        </label>
+        <label>Reviewer confidence
+          <select value={confidence} onChange={e=>setConfidence(Number(e.target.value))}>
+            <option value={0.5}>50% · Low</option>
+            <option value={0.65}>65%</option>
+            <option value={0.8}>80% · Moderate</option>
+            <option value={0.9}>90% · High</option>
+            <option value={0.98}>98% · Very high</option>
+          </select>
+        </label>
+        {error && <div className="cnc-alert cnc-alert-error">{error}</div>}
+        <button className="cnc-primary-button" disabled={saving || !summary.trim()}>{saving ? "Saving evidence…" : "Save evidence & release next question"}</button>
+      </form>
+    </article>
+  );
+}
+
 export default function EnterpriseWorkspace() {
   const [organizations, setOrganizations] = useState([]);
   const [selectedOrgId, setSelectedOrgId] = useState("");
   const [organizationName, setOrganizationName] = useState("");
   const [jobs, setJobs] = useState([]);
+  const [reviewQueue, setReviewQueue] = useState([]);
+  const [inviteJobId, setInviteJobId] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteUrl, setInviteUrl] = useState("");
   const [title, setTitle] = useState("");
   const [jobFamily, setJobFamily] = useState("technology");
   const [seniority, setSeniority] = useState("entry");
@@ -70,6 +152,15 @@ export default function EnterpriseWorkspace() {
     setJobs(result.jobs || []);
   }, []);
 
+  const loadReviewQueue = useCallback(async (orgId) => {
+    if (!orgId) {
+      setReviewQueue([]);
+      return;
+    }
+    const result = await apiRequest(`/organizations/${orgId}/review-queue`);
+    setReviewQueue(result.reviews || []);
+  }, []);
+
   useEffect(() => {
     let active = true;
     (async () => {
@@ -87,7 +178,12 @@ export default function EnterpriseWorkspace() {
   useEffect(() => {
     if (!selectedOrgId) return;
     loadJobs(selectedOrgId).catch(e => setError(e.message || "Could not load jobs."));
-  }, [selectedOrgId, loadJobs]);
+    loadReviewQueue(selectedOrgId).catch(e => {
+      if (!["reviewer","auditor"].includes(selectedOrganization?.role)) {
+        setError(e.message || "Could not load the reviewer queue.");
+      }
+    });
+  }, [selectedOrgId, loadJobs, loadReviewQueue, selectedOrganization?.role]);
 
   async function createOrganization(event) {
     event.preventDefault();
@@ -177,6 +273,40 @@ export default function EnterpriseWorkspace() {
     } finally {
       setWorking(false);
     }
+  }
+
+  async function createInvitation(jobId) {
+    setError("");
+    setNotice("");
+    setInviteUrl("");
+    setWorking(true);
+    try {
+      const result = await apiRequest(`/organizations/${selectedOrgId}/jobs/${jobId}/invitations`, {
+        method: "POST",
+        body: JSON.stringify({ email: inviteEmail })
+      });
+      setInviteUrl(result.inviteUrl);
+      setInviteEmail("");
+      setNotice(`Invitation created for ${result.candidateEmail}. Copy the secure link and send it to the candidate.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function copyInviteLink() {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setNotice("Candidate invitation link copied.");
+    } catch {
+      setError("Clipboard access was denied. Select and copy the invitation link manually.");
+    }
+  }
+
+  async function refreshReviewQueue() {
+    await loadReviewQueue(selectedOrgId);
+    setNotice("Evidence review saved. The candidate can now request the next adaptive question.");
   }
 
   async function approveBlueprint(blueprintId) {
@@ -316,7 +446,23 @@ export default function EnterpriseWorkspace() {
                             Review complete — approve blueprint
                           </button>
                         )}
-                        {blueprintItem?.status === "approved" && <small className="cnc-approved-note">Approved assessment blueprint</small>}
+                        {blueprintItem?.status === "approved" && (
+                          <div className="cnc-invite-box">
+                            <small className="cnc-approved-note">Approved assessment blueprint</small>
+                            <button className="cnc-secondary-button" onClick={() => { setInviteJobId(inviteJobId === job.id ? "" : job.id); setInviteUrl(""); }}>
+                              {inviteJobId === job.id ? "Close invitation" : "Invite candidate"}
+                            </button>
+                            {inviteJobId === job.id && (
+                              <form className="cnc-invite-form" onSubmit={e=>{e.preventDefault();createInvitation(job.id);}}>
+                                <label>Candidate email
+                                  <input type="email" required value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="candidate@example.com"/>
+                                </label>
+                                <button className="cnc-primary-button" disabled={working}>{working ? "Creating link…" : "Create secure invitation link"}</button>
+                                {inviteUrl && <div className="cnc-invite-link"><input readOnly value={inviteUrl}/><button type="button" className="cnc-secondary-button" onClick={copyInviteLink}>Copy</button></div>}
+                              </form>
+                            )}
+                          </div>
+                        )}
                       </article>
                     );
                   })}
@@ -324,6 +470,18 @@ export default function EnterpriseWorkspace() {
               )}
             </section>
           </div>
+          <section className="cnc-panel cnc-review-queue-panel">
+            <div className="cnc-section-number">03 / EVIDENCE REVIEW</div>
+            <h2>Candidate responses awaiting review</h2>
+            <p>Validate evidence against the approved rubric. Saving a review allows the adaptive controller to choose the candidate's next question.</p>
+            {!reviewQueue.length ? (
+              <div className="cnc-empty-state"><span>✓</span><strong>No responses awaiting review</strong><p>Candidate answers will appear here after they submit an interview response.</p></div>
+            ) : (
+              <div className="cnc-review-list">
+                {reviewQueue.map(item => <ReviewItem key={item.turn.id} item={item} organizationId={selectedOrgId} onReviewed={refreshReviewQueue}/>)}
+              </div>
+            )}
+          </section>
         </>
       )}
 
