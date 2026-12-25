@@ -514,6 +514,141 @@ router.post("/interviews/:sessionId/complete", async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+
+router.get("/organizations/:organizationId/invitations", async (req, res, next) => {
+  try {
+    await requireOrgRole(req, ["owner","admin","recruiter","hiring_manager","reviewer","auditor"]);
+    const invitations = await clientFor(req).select("cnc_candidate_invitations", {
+      select: "id,job_id,blueprint_id,candidate_email,status,expires_at,accepted_at,created_at",
+      organization_id: "eq." + req.params.organizationId,
+      order: "created_at.desc",
+      limit: "200"
+    });
+    res.json({ invitations: invitations || [] });
+  } catch (error) { next(error); }
+});
+
+router.get("/organizations/:organizationId/interviews", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","recruiter","hiring_manager","reviewer","auditor"]);
+    const status = req.query.status;
+    const query = {
+      select: "id,job_id,blueprint_id,candidate_user_id,invitation_id,status,started_at,completed_at",
+      organization_id: "eq." + req.params.organizationId,
+      order: "created_at.desc",
+      limit: "200"
+    };
+    if (status && ["scheduled","in_progress","paused","completed","cancelled","expired"].includes(status)) {
+      query.status = "eq." + status;
+    }
+    const sessions = await client.select("cnc_interview_sessions", query);
+    const interviews = [];
+    for (const session of sessions || []) {
+      const [jobs, invitations, reports] = await Promise.all([
+        client.select("cnc_job_requisitions", {
+          select: "title,job_family",
+          id: "eq." + session.job_id,
+          limit: "1"
+        }),
+        session.invitation_id ? client.select("cnc_candidate_invitations", {
+          select: "candidate_email,status",
+          id: "eq." + session.invitation_id,
+          limit: "1"
+        }) : Promise.resolve([]),
+        client.select("cnc_assessment_reports", {
+          select: "id,status,generated_at,released_at",
+          session_id: "eq." + session.id,
+          limit: "1"
+        })
+      ]);
+      interviews.push({
+        ...session,
+        job: jobs?.[0] || null,
+        candidateEmail: invitations?.[0]?.candidate_email || null,
+        invitationStatus: invitations?.[0]?.status || null,
+        report: reports?.[0] || null
+      });
+    }
+    res.json({ interviews });
+  } catch (error) { next(error); }
+});
+
+router.post("/organizations/:organizationId/interviews/:sessionId/report/generate", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","hiring_manager","reviewer"]);
+    const sessions = await client.select("cnc_interview_sessions", {
+      select: "id,organization_id",
+      id: "eq." + req.params.sessionId,
+      organization_id: "eq." + req.params.organizationId,
+      status: "eq.completed",
+      limit: "1"
+    });
+    if (!sessions?.length) return res.status(404).json({ error: "Completed interview not found in this organisation." });
+    const result = await client.rpc("cnc_generate_assessment_report", {
+      p_session_id: req.params.sessionId
+    });
+    res.status(201).json({ report: result });
+  } catch (error) { next(error); }
+});
+
+router.post("/organizations/:organizationId/reports/:reportId/review", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","hiring_manager","reviewer"]);
+    const reports = await client.select("cnc_assessment_reports", {
+      select: "id,session_id",
+      id: "eq." + req.params.reportId,
+      limit: "1"
+    });
+    if (!reports?.length) return res.status(404).json({ error: "Assessment report not found." });
+    const sessions = await client.select("cnc_interview_sessions", {
+      select: "id,organization_id",
+      id: "eq." + reports[0].session_id,
+      organization_id: "eq." + req.params.organizationId,
+      limit: "1"
+    });
+    if (!sessions?.length) return res.status(404).json({ error: "Report not found in this organisation." });
+    const result = await client.rpc("cnc_review_assessment_report", {
+      p_report_id: req.params.reportId
+    });
+    res.json({ result });
+  } catch (error) { next(error); }
+});
+
+router.post("/organizations/:organizationId/reports/:reportId/release", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","hiring_manager"]);
+    const reports = await client.select("cnc_assessment_reports", {
+      select: "id,session_id",
+      id: "eq." + req.params.reportId,
+      limit: "1"
+    });
+    if (!reports?.length) return res.status(404).json({ error: "Assessment report not found." });
+    const sessions = await client.select("cnc_interview_sessions", {
+      select: "id,organization_id",
+      id: "eq." + reports[0].session_id,
+      organization_id: "eq." + req.params.organizationId,
+      limit: "1"
+    });
+    if (!sessions?.length) return res.status(404).json({ error: "Report not found in this organisation." });
+    const result = await client.rpc("cnc_release_assessment_report", {
+      p_report_id: req.params.reportId
+    });
+    res.json({ result });
+  } catch (error) { next(error); }
+});
+
+router.get("/interviews/:sessionId/report", async (req, res, next) => {
+  try {
+    const reports = await clientFor(req).select("cnc_assessment_reports", {
+      select: "id,session_id,report,status,generated_at,reviewed_at,released_at",
+      session_id: "eq." + req.params.sessionId,
+      limit: "1"
+    });
+    if (!reports?.length) return res.status(404).json({ error: "No released assessment report is available yet." });
+    res.json({ report: reports[0] });
+  } catch (error) { next(error); }
+});
+
 router.use((error, req, res, next) => {
   const status = Number(error.status) || 500;
   if (status >= 500) console.error("[api/v2]", error.message);
