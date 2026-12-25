@@ -40,7 +40,27 @@ export default function CandidateInterview() {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("Preparing your interview…");
+  const [remainingSeconds, setRemainingSeconds] = useState(null);
+  const [candidateReport, setCandidateReport] = useState(null);
+  const [reportMessage, setReportMessage] = useState("");
   const recognitionRef = useRef(null);
+
+  const formatRemaining = seconds => {
+    const safe = Math.max(0, Number(seconds) || 0);
+    return `${String(Math.floor(safe / 60)).padStart(2,"0")}:${String(safe % 60).padStart(2,"0")}`;
+  };
+
+  const checkCandidateReport = useCallback(async () => {
+    setReportMessage("");
+    try {
+      const result = await candidateApi(`/interviews/${sessionId}/report`);
+      setCandidateReport(result.report || null);
+      setReportMessage("");
+    } catch (e) {
+      setCandidateReport(null);
+      setReportMessage(e.message || "The report has not been released yet.");
+    }
+  }, [sessionId]);
 
   const requestNext = useCallback(async () => {
     setError("");
@@ -112,6 +132,21 @@ export default function CandidateInterview() {
     };
   }, [sessionId, requestNext]);
 
+  useEffect(() => {
+    if (!session?.session?.started_at || !session?.session?.time_budget_seconds) return undefined;
+    const updateRemaining = () => {
+      const deadline = new Date(session.session.started_at).getTime() + Number(session.session.time_budget_seconds) * 1000;
+      setRemainingSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    };
+    updateRemaining();
+    const timer = window.setInterval(updateRemaining, 1000);
+    return () => window.clearInterval(timer);
+  }, [session?.session?.started_at, session?.session?.time_budget_seconds]);
+
+  useEffect(() => {
+    if (completed) checkCandidateReport();
+  }, [completed, checkCandidateReport]);
+
   function speakQuestion() {
     if (!turn?.prompt || !window.speechSynthesis) {
       setError("Spoken playback is not available in this browser. You can still read the question and answer by text.");
@@ -125,7 +160,7 @@ export default function CandidateInterview() {
   }
 
   function startRecording() {
-    if (!turn || recording) return;
+    if (!turn || recording || remainingSeconds === 0) return;
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setError("Live speech recognition is unavailable in this browser. Please use the answer box below.");
@@ -180,7 +215,7 @@ export default function CandidateInterview() {
   }
 
   async function submitAnswer() {
-    if (!turn || !answer.trim()) {
+    if (!turn || remainingSeconds === 0 || !answer.trim()) {
       setError("Record or type an answer before continuing.");
       return;
     }
@@ -233,8 +268,9 @@ export default function CandidateInterview() {
             <p>{session?.job?.job_family || "Role-specific"} · Voice-first assessment</p>
           </div>
           <div className="cnc-interview-time">
-            <span>SESSION STATUS</span>
-            <strong>{completed ? "Completed" : session?.session?.status?.replace("_"," ") || "In progress"}</strong>
+            <span>TIME REMAINING</span>
+            <strong>{remainingSeconds == null ? "—" : formatRemaining(remainingSeconds)}</strong>
+            <small>{completed ? "Completed" : remainingSeconds === 0 ? "Time elapsed" : session?.session?.status?.replace("_"," ") || "In progress"}</small>
           </div>
         </header>
 
@@ -257,17 +293,17 @@ export default function CandidateInterview() {
             <div className="cnc-voice-actions">
               <button className="cnc-candidate-secondary" onClick={speakQuestion}>▶ Read question aloud</button>
               {!recording ? (
-                <button className="cnc-candidate-primary" onClick={startRecording}>● Start speaking</button>
+                <button className="cnc-candidate-primary" onClick={startRecording} disabled={remainingSeconds === 0}>● Start speaking</button>
               ) : (
                 <button className="cnc-candidate-stop" onClick={stopRecording}>■ Stop recording</button>
               )}
             </div>
             <label className="cnc-answer-label" htmlFor="candidate-answer">Your answer / live transcript</label>
-            <textarea id="candidate-answer" value={answer} onChange={e => { setAnswer(e.target.value); if (recognitionRef.current) recognitionRef.current.lastConfidence = null; }} rows={7} placeholder="Your spoken answer will appear here. You can also type or correct your response." />
+            <textarea id="candidate-answer" value={answer} disabled={remainingSeconds === 0} onChange={e => { setAnswer(e.target.value); if (recognitionRef.current) recognitionRef.current.lastConfidence = null; }} rows={7} placeholder="Your spoken answer will appear here. You can also type or correct your response." />
             {interim && <div className="cnc-interim-caption"><span>Listening</span> {interim}</div>}
             <div className="cnc-question-footer">
-              <small>Your transcript is editable before submission. It is not scored solely by speech recognition.</small>
-              <button className="cnc-candidate-primary" disabled={working || !answer.trim()} onClick={submitAnswer}>{working ? "Saving response…" : "Submit answer"}</button>
+              <small>{remainingSeconds === 0 ? "The time budget has elapsed. Your current answer can no longer be submitted." : "Your transcript is editable before submission. It is not scored solely by speech recognition."}</small>
+              <button className="cnc-candidate-primary" disabled={working || remainingSeconds === 0 || !answer.trim()} onClick={submitAnswer}>{working ? "Saving response…" : "Submit answer"}</button>
             </div>
           </section>
         )}
@@ -286,6 +322,30 @@ export default function CandidateInterview() {
             <div className="cnc-waiting-icon">✓</div>
             <h2>Assessment finished</h2>
             <p>{status}</p>
+            {!candidateReport && (
+              <div className="cnc-report-pending">
+                <p>{reportMessage || "Your evidence report will appear here after the hiring team reviews and releases it."}</p>
+                <button className="cnc-candidate-secondary" onClick={checkCandidateReport}>Check report availability</button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {candidateReport && (
+          <section className="cnc-question-card cnc-candidate-report">
+            <div className="cnc-candidate-kicker">RELEASED ASSESSMENT REPORT</div>
+            <h2>{candidateReport.report?.job?.title || "Your assessment report"}</h2>
+            <p>This report contains evidence recorded against the role's approved competencies. It is not an automated hiring decision.</p>
+            <div className="cnc-report-competencies">
+              {(candidateReport.report?.competencies || []).map(item => (
+                <article key={item.code}>
+                  <div><strong>{item.name}</strong><span className={`cnc-pipeline-status status-${item.evidence_status}`}>{String(item.evidence_status || "").replaceAll("_"," ")}</span></div>
+                  <small>{item.importance} importance · {item.evidence_count} evidence item(s)</small>
+                  <p>{item.latest_summary || (item.evidence_status === "not_assessed" ? "This competency was not assessed during the session." : "No evidence summary was provided.")}</p>
+                  {item.latest_proficiency_level != null && <small>Reviewer-assessed level: {item.latest_proficiency_level}/4</small>}
+                </article>
+              ))}
+            </div>
           </section>
         )}
 
