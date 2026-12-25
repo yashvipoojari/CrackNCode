@@ -299,33 +299,80 @@ function analyseJobDescription({ title, description, jobFamily, seniority = "ent
 }
 
 function validateBlueprint(input) {
-  if (!input || !Array.isArray(input.competencies)) throw new Error("Blueprint competencies must be an array.");
-  if (input.competencies.length < 1 || input.competencies.length > 25) throw new Error("Blueprint must contain between 1 and 25 competencies.");
+  if (!input || !Array.isArray(input.competencies)) {
+    throw new Error("Blueprint competencies must be an array.");
+  }
+  if (input.competencies.length < 1 || input.competencies.length > 25) {
+    throw new Error("Blueprint must contain between 1 and 25 competencies.");
+  }
+
   const seen = new Set();
   const cleaned = input.competencies.map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new Error("Each competency must be an object.");
+    }
     const code = String(item.code || "").trim();
     const definition = CATALOG[code];
     if (!definition) throw new Error("Unknown competency code: " + code);
     if (seen.has(code)) throw new Error("Duplicate competency: " + code);
     seen.add(code);
+
     const importance = item.importance || definition.importance;
-    if (!Object.prototype.hasOwnProperty.call(IMPORTANCE_WEIGHT, importance)) throw new Error("Invalid importance for " + code);
+    if (!Object.prototype.hasOwnProperty.call(IMPORTANCE_WEIGHT, importance)) {
+      throw new Error("Invalid importance for " + code);
+    }
+
     const methods = Array.isArray(item.assessmentMethods) ? item.assessmentMethods : definition.methods;
-    if (!methods.length || methods.some(method => !["voice","code","simulation","case_study"].includes(method))) {
+    const allowedMethods = new Set(["voice","code","simulation","case_study"]);
+    if (!methods.length || methods.length > 4 ||
+        methods.some(method => !allowedMethods.has(method)) ||
+        new Set(methods).size !== methods.length) {
       throw new Error("Invalid assessment methods for " + code);
     }
+
     const minimumLevel = Number(item.minimumLevel ?? 3);
     const weight = Number(item.weight ?? 1);
-    if (!Number.isInteger(minimumLevel) || minimumLevel < 1 || minimumLevel > 4) throw new Error("Minimum level must be 1–4.");
-    if (!Number.isFinite(weight) || weight <= 0 || weight > 100) throw new Error("Competency weight must be greater than 0 and at most 100.");
+    if (!Number.isInteger(minimumLevel) || minimumLevel < 1 || minimumLevel > 4) {
+      throw new Error("Minimum level must be 1–4.");
+    }
+    if (!Number.isFinite(weight) || weight <= 0 || weight > 100) {
+      throw new Error("Competency weight must be greater than 0 and at most 100.");
+    }
+
+    const evidenceCriteria = item.evidenceCriteria === undefined
+      ? definition.evidence
+      : item.evidenceCriteria;
+    if (!Array.isArray(evidenceCriteria) || evidenceCriteria.length < 1 || evidenceCriteria.length > 12 ||
+        evidenceCriteria.some(value => typeof value !== "string" || !value.trim() || value.length > 500)) {
+      throw new Error("Evidence criteria must contain 1–12 text items, each at most 500 characters.");
+    }
+
+    const seeds = item.questionSeeds === undefined ? definition.seeds : item.questionSeeds;
+    if (!seeds || typeof seeds !== "object" || Array.isArray(seeds)) {
+      throw new Error("Question seeds must be an object.");
+    }
+    const questionSeeds = {};
+    for (const key of ["anchor","probes","application","challenge"]) {
+      const values = seeds[key] === undefined ? (definition.seeds[key] || []) : seeds[key];
+      if (!Array.isArray(values) || values.length > 10 ||
+          values.some(value => typeof value !== "string" || !value.trim() || value.length > 1200)) {
+        throw new Error("Question seeds for " + key + " must contain up to 10 prompts of at most 1,200 characters.");
+      }
+      questionSeeds[key] = values;
+    }
+    if (questionSeeds.anchor.length === 0) {
+      throw new Error("Every competency needs at least one anchor question.");
+    }
+
     return {
       code, importance, minimumLevel, weight,
-      assessmentMethods: methods,
-      evidenceCriteria: Array.isArray(item.evidenceCriteria) ? item.evidenceCriteria : definition.evidence,
-      questionSeeds: item.questionSeeds || definition.seeds,
+      assessmentMethods: [...methods],
+      evidenceCriteria: [...evidenceCriteria],
+      questionSeeds,
       sortOrder: Number.isInteger(item.sortOrder) ? item.sortOrder : index
     };
   });
+
   const total = cleaned.reduce((sum, item) => sum + item.weight, 0);
   if (total <= 0) throw new Error("Total blueprint weight must be greater than zero.");
   return cleaned;
