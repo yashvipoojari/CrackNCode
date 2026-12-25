@@ -130,12 +130,17 @@ router.post("/organizations/:organizationId/jobs", async (req, res, next) => {
     const jobFamily = req.body?.jobFamily;
     const seniority = req.body?.seniority || "entry";
     const timeBudgetSeconds = Number(req.body?.timeBudgetSeconds || 2700);
+    const employmentType = req.body?.employmentType || "full_time";
+    const location = String(req.body?.location || "").trim();
 
     if (title.length < 2 || title.length > 160) return res.status(400).json({ error: "Job title must be 2–160 characters." });
     if (description.length < 40 || description.length > 30000) return res.status(400).json({ error: "Job description must be 40–30,000 characters." });
     if (!["technology","business"].includes(jobFamily)) return res.status(400).json({ error: "Job family must be technology or business." });
     if (!Number.isInteger(timeBudgetSeconds) || timeBudgetSeconds < 300 || timeBudgetSeconds > 10800) return res.status(400).json({ error: "Interview time budget must be 5–180 minutes." });
 
+    if (!["full_time","part_time","contract","internship","temporary"].includes(employmentType)) {
+      return res.status(400).json({ error: "Unsupported employment type." });
+    }
     const competencies = validateBlueprint({ competencies: req.body?.competencies });
     const result = await client.rpc("cnc_create_job_with_blueprint", {
       p_organization_id: req.params.organizationId,
@@ -146,6 +151,22 @@ router.post("/organizations/:organizationId/jobs", async (req, res, next) => {
       p_time_budget_seconds: timeBudgetSeconds,
       p_competencies: competencies
     });
+    const jobId = result?.job_id;
+    if (jobId) {
+      await client.request("cnc_job_requisitions", {
+        method: "PATCH",
+        query: {
+          id: "eq." + jobId,
+          organization_id: "eq." + req.params.organizationId
+        },
+        body: {
+          employment_type: employmentType,
+          location: location || null,
+          updated_at: new Date().toISOString()
+        },
+        prefer: "return=minimal"
+      });
+    }
     res.status(201).json({ result });
   } catch (error) { next(error); }
 });
