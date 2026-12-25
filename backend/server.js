@@ -13,6 +13,7 @@ const app = express();
 
 const resumeInterviewRoutes =
   require("./routes/resumeInterview");
+const v2Routes = require("./v2/routes");
 
 // Allow the deployed Vercel frontend, configured frontend URLs,
 // and local development. FRONTEND_URL may contain comma-separated origins.
@@ -82,6 +83,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/coding", codingRoutes);
 app.use("/api/session", sessionRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/v2", v2Routes);
 
 app.use(
   "/api/resume-interview",
