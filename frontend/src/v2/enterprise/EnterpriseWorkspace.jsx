@@ -110,12 +110,91 @@ function ReviewItem({ item, organizationId, onReviewed }) {
   );
 }
 
+function SimulationReviewItem({ item, organizationId, onReviewed }) {
+  const [status, setStatus] = useState("partial");
+  const [level, setLevel] = useState(2);
+  const [confidence, setConfidence] = useState(0.8);
+  const [summary, setSummary] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submitReview(event) {
+    event.preventDefault();
+    setError("");
+    setSaving(true);
+    try {
+      await apiRequest(`/organizations/${organizationId}/simulation-reviews/${item.id}`, {
+        method: "POST",
+        body: JSON.stringify({
+          status,
+          proficiencyLevel: status === "insufficient" ? null : Number(level),
+          confidence: Number(confidence),
+          summary,
+          supportingExcerpt: item.response?.response || ""
+        })
+      });
+      await onReviewed();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <article className="cnc-review-card">
+      <div className="cnc-review-top">
+        <div><strong>{item.candidateEmail || item.candidate_user_id}</strong><small>{item.jobTitle} · {item.simulation?.competency?.name || "Work simulation"}</small></div>
+        <span>Practical task</span>
+      </div>
+      <div className="cnc-review-question"><b>{item.simulation?.title}</b><p>{item.simulation?.work_type?.replaceAll("_"," ")}</p></div>
+      <div className="cnc-review-answer"><b>Candidate work sample</b><p>{item.response?.response || "No response text was stored."}</p></div>
+      <small className="cnc-review-meta">Submitted {new Date(item.submitted_at).toLocaleString()}</small>
+      <form onSubmit={submitReview} className="cnc-review-form">
+        <div className="cnc-two-fields">
+          <label>Evidence status
+            <select value={status} onChange={e=>setStatus(e.target.value)}>
+              <option value="insufficient">Insufficient evidence</option>
+              <option value="partial">Partially demonstrated</option>
+              <option value="demonstrated">Demonstrated</option>
+              <option value="not_demonstrated">Not demonstrated</option>
+            </select>
+          </label>
+          <label>Proficiency level
+            <select value={level} disabled={status === "insufficient"} onChange={e=>setLevel(Number(e.target.value))}>
+              <option value={1}>1 · Foundational</option>
+              <option value={2}>2 · Developing</option>
+              <option value={3}>3 · Meets role</option>
+              <option value={4}>4 · Advanced</option>
+            </select>
+          </label>
+        </div>
+        <label>Evidence summary
+          <textarea value={summary} onChange={e=>setSummary(e.target.value)} rows={3} maxLength={2000} placeholder="Evaluate the candidate's analysis, deliverables, assumptions and validation plan." required/>
+        </label>
+        <label>Reviewer confidence
+          <select value={confidence} onChange={e=>setConfidence(Number(e.target.value))}>
+            <option value={0.5}>50% · Low</option>
+            <option value={0.65}>65%</option>
+            <option value={0.8}>80% · Moderate</option>
+            <option value={0.9}>90% · High</option>
+            <option value={0.98}>98% · Very high</option>
+          </select>
+        </label>
+        {error && <div className="cnc-alert cnc-alert-error">{error}</div>}
+        <button className="cnc-primary-button" disabled={saving || !summary.trim()}>{saving ? "Saving evidence…" : "Save work-sample evidence"}</button>
+      </form>
+    </article>
+  );
+}
+
 export default function EnterpriseWorkspace() {
   const [organizations, setOrganizations] = useState([]);
   const [selectedOrgId, setSelectedOrgId] = useState("");
   const [organizationName, setOrganizationName] = useState("");
   const [jobs, setJobs] = useState([]);
   const [reviewQueue, setReviewQueue] = useState([]);
+  const [simulationReviews, setSimulationReviews] = useState([]);
   const [invitations, setInvitations] = useState([]);
   const [interviews, setInterviews] = useState([]);
   const [inviteJobId, setInviteJobId] = useState("");
@@ -163,6 +242,15 @@ export default function EnterpriseWorkspace() {
     setReviewQueue(result.reviews || []);
   }, []);
 
+  const loadSimulationReviews = useCallback(async (orgId) => {
+    if (!orgId) {
+      setSimulationReviews([]);
+      return;
+    }
+    const result = await apiRequest(`/organizations/${orgId}/simulation-reviews`);
+    setSimulationReviews(result.reviews || []);
+  }, []);
+
   const loadPipeline = useCallback(async (orgId) => {
     if (!orgId) {
       setInvitations([]);
@@ -197,10 +285,12 @@ export default function EnterpriseWorkspace() {
     loadPipeline(selectedOrgId).catch(e => setError(e.message || "Could not load hiring pipeline."));
     if (["owner","admin","hiring_manager","reviewer"].includes(selectedOrganization?.role)) {
       loadReviewQueue(selectedOrgId).catch(e => setError(e.message || "Could not load the reviewer queue."));
+      loadSimulationReviews(selectedOrgId).catch(e => setError(e.message || "Could not load work-sample reviews."));
     } else {
       setReviewQueue([]);
+      setSimulationReviews([]);
     }
-  }, [selectedOrgId, loadJobs, loadReviewQueue, loadPipeline, selectedOrganization?.role]);
+  }, [selectedOrgId, loadJobs, loadReviewQueue, loadPipeline, loadSimulationReviews, selectedOrganization?.role]);
 
   async function createOrganization(event) {
     event.preventDefault();
@@ -322,8 +412,11 @@ export default function EnterpriseWorkspace() {
   }
 
   async function refreshReviewQueue() {
-    await loadReviewQueue(selectedOrgId);
-    setNotice("Evidence review saved. The candidate can now request the next adaptive question.");
+    await Promise.all([
+      loadReviewQueue(selectedOrgId),
+      loadSimulationReviews(selectedOrgId)
+    ]);
+    setNotice("Evidence review saved. The candidate's competency evidence has been updated.");
   }
 
   async function generateReport(sessionId) {
@@ -593,6 +686,18 @@ export default function EnterpriseWorkspace() {
             ) : (
               <div className="cnc-review-list">
                 {reviewQueue.map(item => <ReviewItem key={item.turn.id} item={item} organizationId={selectedOrgId} onReviewed={refreshReviewQueue}/>)}
+              </div>
+            )}
+          </section>
+          <section className="cnc-panel cnc-review-queue-panel">
+            <div className="cnc-section-number">04 / PRACTICAL WORK-SAMPLE REVIEW</div>
+            <h2>Work samples awaiting review</h2>
+            <p>Assess the candidate's role-specific task against the linked competency. Saving evidence feeds the same adaptive competency model used by the voice interview.</p>
+            {!simulationReviews.length ? (
+              <div className="cnc-empty-state"><span>✓</span><strong>No work samples awaiting review</strong><p>Submitted practical tasks will appear here.</p></div>
+            ) : (
+              <div className="cnc-review-list">
+                {simulationReviews.map(item => <SimulationReviewItem key={item.id} item={item} organizationId={selectedOrgId} onReviewed={refreshReviewQueue}/>)}
               </div>
             )}
           </section>
