@@ -1,4 +1,5 @@
 const express = require("express");
+const crypto = require("crypto");
 const requireSupabaseUser = require("../middleware/requireSupabaseUser");
 const { createSupabaseRestClient } = require("../infra/supabase-rest");
 const { analyseJobDescription, validateBlueprint } = require("../domain/job-blueprint");
@@ -85,7 +86,7 @@ router.post("/organizations", async (req, res, next) => {
     }
     const baseSlug = slugify(name);
     if (baseSlug.length < 3) return res.status(400).json({ error: "Please use a more descriptive organisation name." });
-    const slug = baseSlug + "-" + req.supabaseUser.id.slice(0, 6).toLowerCase();
+    const slug = baseSlug + "-" + crypto.randomBytes(3).toString("hex");
 
     const id = await clientFor(req).rpc("cnc_create_organization", {
       p_name: name,
@@ -112,7 +113,7 @@ router.get("/organizations/:organizationId/jobs", async (req, res, next) => {
   try {
     await requireOrgRole(req, ["owner","admin","recruiter","hiring_manager","reviewer","auditor"]);
     const jobs = await clientFor(req).select("cnc_job_requisitions", {
-      select: "id,title,job_family,seniority,status,created_at,updated_at",
+      select: "id,title,job_family,seniority,status,created_at,updated_at,blueprints:cnc_job_blueprints(id,version,status,time_budget_seconds,created_at)",
       organization_id: "eq." + req.params.organizationId,
       order: "created_at.desc"
     });
