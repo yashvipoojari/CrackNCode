@@ -422,6 +422,139 @@ router.post("/interviews/:sessionId/turns/:turnId/response", async (req, res, ne
 });
 
 
+
+router.get("/interviews/:sessionId/simulations", async (req, res, next) => {
+  try {
+    const client = clientFor(req);
+    const interview = await loadCandidateInterview(client, req.params.sessionId);
+    if (interview.session.status !== "in_progress" && interview.session.status !== "completed") {
+      return res.status(409).json({ error: "This interview is not available for work simulations." });
+    }
+    const [simulations, submissions] = await Promise.all([
+      client.select("cnc_work_simulations", {
+        select: "id,task_key,title,work_type,instructions,scenario,expected_deliverables,ai_policy,duration_seconds,competency:cnc_competency_definitions(code,name)",
+        blueprint_id: "eq." + interview.session.blueprint_id,
+        active: "eq.true",
+        order: "created_at.asc"
+      }),
+      client.select("cnc_work_submissions", {
+        select: "id,simulation_id,response,status,submitted_at,reviewed_at",
+        session_id: "eq." + req.params.sessionId,
+        order: "submitted_at.desc"
+      })
+    ]);
+    const bySimulation = new Map((submissions || []).map(item => [item.simulation_id,item]));
+    res.json({
+      simulations: (simulations || []).map(item => ({
+        ...item,
+        submission: bySimulation.get(item.id) || null
+      }))
+    });
+  } catch (error) { next(error); }
+});
+
+router.post("/interviews/:sessionId/simulations/:simulationId/submission", async (req, res, next) => {
+  try {
+    const client = clientFor(req);
+    await loadCandidateInterview(client, req.params.sessionId);
+    const responseText = String(req.body?.response || "").trim();
+    if (responseText.length < 1 || responseText.length > 20000) {
+      return res.status(400).json({ error: "Work simulation response must be 1–20,000 characters." });
+    }
+    const result = await client.rpc("cnc_submit_work_simulation", {
+      p_session_id: req.params.sessionId,
+      p_simulation_id: req.params.simulationId,
+      p_response: {
+        response: responseText,
+        submitted_from: "candidate_workspace"
+      }
+    });
+    res.status(201).json({ submission: result });
+  } catch (error) { next(error); }
+});
+
+router.get("/organizations/:organizationId/simulation-reviews", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","hiring_manager","reviewer"]);
+    const submissions = await client.select("cnc_work_submissions", {
+      select: "id,simulation_id,session_id,candidate_user_id,response,status,submitted_at",
+      status: "eq.pending_review",
+      order: "submitted_at.asc",
+      limit: "100"
+    });
+    const reviews = [];
+    for (const submission of submissions || []) {
+      const [sessions, simulations] = await Promise.all([
+        client.select("cnc_interview_sessions", {
+          select: "id,organization_id,job_id,blueprint_id,candidate_user_id",
+          id: "eq." + submission.session_id,
+          organization_id: "eq." + req.params.organizationId,
+          limit: "1"
+        }),
+        client.select("cnc_work_simulations", {
+          select: "id,title,work_type,competency:cnc_competency_definitions(code,name)",
+          id: "eq." + submission.simulation_id,
+          limit: "1"
+        })
+      ]);
+      if (!sessions?.length || !simulations?.length) continue;
+      const [jobs, invitations] = await Promise.all([
+        client.select("cnc_job_requisitions", {
+          select: "title",
+          id: "eq." + sessions[0].job_id,
+          limit: "1"
+        }),
+        client.select("cnc_candidate_invitations", {
+          select: "candidate_email",
+          candidate_user_id: "eq." + submission.candidate_user_id,
+          job_id: "eq." + sessions[0].job_id,
+          limit: "1"
+        })
+      ]);
+      reviews.push({
+        ...submission,
+        candidateEmail: invitations?.[0]?.candidate_email || null,
+        jobTitle: jobs?.[0]?.title || "Job assessment",
+        simulation: simulations[0]
+      });
+    }
+    res.json({ reviews });
+  } catch (error) { next(error); }
+});
+
+router.post("/organizations/:organizationId/simulation-reviews/:submissionId", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","hiring_manager","reviewer"]);
+    const submissions = await client.select("cnc_work_submissions", {
+      select: "id,session_id",
+      id: "eq." + req.params.submissionId,
+      limit: "1"
+    });
+    if (!submissions?.length) return res.status(404).json({ error: "Work submission not found." });
+    const sessions = await client.select("cnc_interview_sessions", {
+      select: "id,organization_id",
+      id: "eq." + submissions[0].session_id,
+      organization_id: "eq." + req.params.organizationId,
+      limit: "1"
+    });
+    if (!sessions?.length) return res.status(404).json({ error: "Work submission not found in this organisation." });
+
+    const status = req.body?.status;
+    const proficiencyLevel = status === "insufficient" ? null : Number(req.body?.proficiencyLevel);
+    const confidence = req.body?.confidence == null ? null : Number(req.body.confidence);
+    const result = await client.rpc("cnc_record_work_submission_evidence", {
+      p_submission_id: req.params.submissionId,
+      p_status: status,
+      p_proficiency_level: proficiencyLevel,
+      p_confidence: confidence,
+      p_summary: String(req.body?.summary || ""),
+      p_supporting_excerpt: String(req.body?.supportingExcerpt || ""),
+      p_evaluator_version: "human-review-v1"
+    });
+    res.json({ evidence: result });
+  } catch (error) { next(error); }
+});
+
 router.get("/organizations/:organizationId/review-queue", async (req, res, next) => {
   try {
     const client = await requireOrgRole(req, ["owner","admin","hiring_manager","reviewer"]);
