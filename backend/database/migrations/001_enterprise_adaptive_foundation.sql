@@ -898,7 +898,11 @@ using (
   or lower(candidate_email) = lower(coalesce(auth.jwt()->>'email',''))
   or private.cnc_is_org_member(organization_id)
 );
-grant select on public.cnc_candidate_invitations to authenticated;
+revoke all on table public.cnc_candidate_invitations from anon, authenticated;
+grant select (
+  id,organization_id,job_id,blueprint_id,candidate_email,candidate_user_id,
+  status,invited_by,expires_at,accepted_at,created_at,updated_at
+) on public.cnc_candidate_invitations to authenticated;
 
 create or replace function public.cnc_create_candidate_invitation(
   p_organization_id uuid,
