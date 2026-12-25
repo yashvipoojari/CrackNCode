@@ -73,3 +73,17 @@
  .cnc-question-footer, .cnc-interview-footer { align-items: stretch; flex-direction: column; }
  .cnc-question-footer button { width: 100%; }
 }
+
+
+.cnc-interview-time small { display: block; color: #8ea2b7; margin-top: 4px; text-transform: capitalize; font-size: 9px; }
+.cnc-interview-time strong { font-variant-numeric: tabular-nums; }
+.cnc-candidate-report { margin-top: 20px; }
+.cnc-report-pending { margin-top: 18px; border-top: 1px solid #304355; padding-top: 15px; }
+.cnc-report-pending p { color: #9db0c3; font-size: 11px; line-height: 1.6; margin-bottom: 12px; }
+.cnc-report-competencies { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+.cnc-report-competencies article { background: #0b1622; border: 1px solid #2f4255; border-radius: 12px; padding: 13px; }
+.cnc-report-competencies article > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cnc-report-competencies article strong { color: #edf3f8; font-size: 12px; }
+.cnc-report-competencies article > small { display: block; color: #8ea2b7; font-size: 9px; margin-top: 7px; }
+.cnc-report-competencies article p { color: #c1cedb; font-size: 11px; line-height: 1.6; margin: 8px 0 0; }
+.cnc-report-competencies .cnc-pipeline-status { font-size: 8px; }
