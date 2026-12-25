@@ -591,3 +591,382 @@ grant select on public.cnc_evidence_records to authenticated;
 grant select on public.cnc_candidate_consents to authenticated;
 grant select on public.cnc_assessment_reports to authenticated;
 grant select on public.cnc_audit_events to authenticated;
+
+
+-- Candidate invitations and session lifecycle: candidates are tied to a
+-- specific approved job blueprint and must explicitly accept assessment consent.
+create table if not exists public.cnc_candidate_invitations (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.cnc_organizations(id) on delete cascade,
+  job_id uuid not null references public.cnc_job_requisitions(id) on delete cascade,
+  blueprint_id uuid not null references public.cnc_job_blueprints(id) on delete restrict,
+  candidate_email text not null,
+  candidate_user_id uuid references auth.users(id) on delete set null,
+  token_hash text not null unique,
+  status text not null default 'invited'
+    check (status in ('invited','accepted','completed','revoked','expired')),
+  invited_by uuid not null references auth.users(id) on delete restrict,
+  expires_at timestamptz not null,
+  accepted_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (candidate_email = lower(trim(candidate_email)))
+);
+
+create index if not exists cnc_invitations_org_idx
+  on public.cnc_candidate_invitations(organization_id, status, created_at desc);
+create index if not exists cnc_invitations_candidate_idx
+  on public.cnc_candidate_invitations(candidate_user_id, status, created_at desc);
+
+drop policy if exists cnc_invitations_read on public.cnc_candidate_invitations;
+create policy cnc_invitations_read on public.cnc_candidate_invitations
+for select to authenticated
+using (
+  candidate_user_id = auth.uid()
+  or lower(candidate_email) = lower(coalesce(auth.jwt()->>'email',''))
+  or public.cnc_is_org_member(organization_id)
+);
+grant select on public.cnc_candidate_invitations to authenticated;
+
+create or replace function public.cnc_create_candidate_invitation(
+  p_organization_id uuid,
+  p_job_id uuid,
+  p_blueprint_id uuid,
+  p_candidate_email text,
+  p_token_hash text,
+  p_expires_at timestamptz
+)
+returns jsonb
+language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_invitation_id uuid;
+  v_email text := lower(trim(coalesce(p_candidate_email,'')));
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if not public.cnc_has_org_role(p_organization_id,array['owner','admin','recruiter','hiring_manager']) then
+    raise exception 'Insufficient organisation permissions';
+  end if;
+  if v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+    raise exception 'A valid candidate email is required';
+  end if;
+  if p_token_hash !~ '^[a-f0-9]{64}$' then raise exception 'Invalid invitation token'; end if;
+  if p_expires_at <= now() or p_expires_at > now() + interval '30 days' then
+    raise exception 'Invitation expiry must be within the next 30 days';
+  end if;
+  if not exists (
+    select 1 from public.cnc_job_requisitions j
+    join public.cnc_job_blueprints b on b.job_id = j.id
+    where j.id = p_job_id and j.organization_id = p_organization_id
+      and b.id = p_blueprint_id and b.status = 'approved'
+  ) then raise exception 'The job and approved blueprint do not match'; end if;
+
+  insert into public.cnc_candidate_invitations(
+    organization_id,job_id,blueprint_id,candidate_email,token_hash,invited_by,expires_at
+  ) values (
+    p_organization_id,p_job_id,p_blueprint_id,v_email,p_token_hash,auth.uid(),p_expires_at
+  ) returning id into v_invitation_id;
+
+  insert into public.cnc_audit_events(
+    organization_id,actor_user_id,action,resource_type,resource_id,metadata
+  ) values (
+    p_organization_id,auth.uid(),'candidate.invited','candidate_invitation',v_invitation_id,
+    jsonb_build_object('candidate_email',v_email,'job_id',p_job_id,'blueprint_id',p_blueprint_id)
+  );
+
+  return jsonb_build_object('invitation_id',v_invitation_id,'expires_at',p_expires_at);
+end;
+$$;
+
+create or replace function public.cnc_accept_candidate_invitation(
+  p_token_hash text,
+  p_policy_version text
+)
+returns jsonb
+language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_email text;
+  v_invitation public.cnc_candidate_invitations%rowtype;
+  v_job_title text;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  select lower(email) into v_email from auth.users where id = auth.uid();
+  if v_email is null then raise exception 'Verified account email is required'; end if;
+
+  select * into v_invitation
+  from public.cnc_candidate_invitations
+  where token_hash = p_token_hash
+  for update;
+
+  if v_invitation.id is null then raise exception 'Invitation not found'; end if;
+  if v_invitation.status <> 'invited' then raise exception 'Invitation is no longer available'; end if;
+  if v_invitation.expires_at <= now() then
+    update public.cnc_candidate_invitations set status='expired',updated_at=now() where id=v_invitation.id;
+    raise exception 'Invitation has expired';
+  end if;
+  if lower(v_invitation.candidate_email) <> v_email then
+    raise exception 'Sign in with the email address that received this invitation';
+  end if;
+  if char_length(coalesce(p_policy_version,'')) < 1 then raise exception 'Assessment policy version is required'; end if;
+
+  update public.cnc_candidate_invitations
+  set candidate_user_id=auth.uid(),status='accepted',accepted_at=now(),updated_at=now()
+  where id=v_invitation.id;
+
+  insert into public.cnc_candidate_consents(
+    candidate_user_id,organization_id,consent_type,policy_version,granted
+  ) values (
+    auth.uid(),v_invitation.organization_id,'assessment_processing',p_policy_version,true
+  );
+
+  select title into v_job_title from public.cnc_job_requisitions where id=v_invitation.job_id;
+
+  return jsonb_build_object(
+    'invitation_id',v_invitation.id,
+    'job_id',v_invitation.job_id,
+    'job_title',v_job_title,
+    'organization_id',v_invitation.organization_id,
+    'status','accepted'
+  );
+end;
+$$;
+
+create or replace function public.cnc_start_candidate_interview(p_invitation_id uuid)
+returns jsonb
+language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_invitation public.cnc_candidate_invitations%rowtype;
+  v_time_budget integer;
+  v_session_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+
+  select * into v_invitation
+  from public.cnc_candidate_invitations
+  where id=p_invitation_id and candidate_user_id=auth.uid()
+  for update;
+
+  if v_invitation.id is null then raise exception 'Accepted invitation not found'; end if;
+  if v_invitation.status <> 'accepted' then raise exception 'Invitation is not ready for an interview'; end if;
+  if v_invitation.expires_at <= now() then raise exception 'Invitation has expired'; end if;
+  if not exists (
+    select 1 from public.cnc_candidate_consents c
+    where c.candidate_user_id=auth.uid()
+      and c.organization_id=v_invitation.organization_id
+      and c.consent_type='assessment_processing'
+      and c.granted=true and c.revoked_at is null
+  ) then raise exception 'Assessment consent is required'; end if;
+
+  select time_budget_seconds into v_time_budget
+  from public.cnc_job_blueprints where id=v_invitation.blueprint_id and status='approved';
+
+  if v_time_budget is null then raise exception 'The approved assessment blueprint is unavailable'; end if;
+
+  insert into public.cnc_interview_sessions(
+    organization_id,job_id,blueprint_id,candidate_user_id,status,
+    time_budget_seconds,started_at,created_by
+  ) values (
+    v_invitation.organization_id,v_invitation.job_id,v_invitation.blueprint_id,
+    auth.uid(),'in_progress',v_time_budget,now(),v_invitation.invited_by
+  ) returning id into v_session_id;
+
+  insert into public.cnc_audit_events(
+    organization_id,actor_user_id,action,resource_type,resource_id
+  ) values (
+    v_invitation.organization_id,auth.uid(),'interview.started','interview_session',v_session_id
+  );
+
+  return jsonb_build_object(
+    'session_id',v_session_id,
+    'status','in_progress',
+    'time_budget_seconds',v_time_budget
+  );
+end;
+$$;
+
+create or replace function public.cnc_create_interview_turn(
+  p_session_id uuid,
+  p_competency_code text,
+  p_question_type text,
+  p_prompt text,
+  p_difficulty_level integer,
+  p_next_action jsonb
+)
+returns jsonb
+language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_session public.cnc_interview_sessions%rowtype;
+  v_competency_id uuid;
+  v_blueprint_competency_id uuid;
+  v_turn_number integer;
+  v_turn_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  select * into v_session
+  from public.cnc_interview_sessions
+  where id=p_session_id and candidate_user_id=auth.uid()
+  for update;
+
+  if v_session.id is null then raise exception 'Interview session not found'; end if;
+  if v_session.status <> 'in_progress' then raise exception 'Interview session is not active'; end if;
+  if now() >= v_session.started_at + make_interval(secs => v_session.time_budget_seconds) then
+    raise exception 'Interview time budget has expired';
+  end if;
+  if p_question_type not in ('anchor','probe','application','challenge','clarification') then
+    raise exception 'Unsupported interview question type';
+  end if;
+  if char_length(trim(coalesce(p_prompt,''))) not between 1 and 1200 then
+    raise exception 'Prompt must be 1–1,200 characters';
+  end if;
+
+  select id into v_competency_id
+  from public.cnc_competency_definitions where code=p_competency_code and active=true;
+  if v_competency_id is null then raise exception 'Unknown competency'; end if;
+
+  select id into v_blueprint_competency_id
+  from public.cnc_blueprint_competencies
+  where blueprint_id=v_session.blueprint_id and competency_id=v_competency_id;
+  if v_blueprint_competency_id is null then raise exception 'Competency is outside the approved blueprint'; end if;
+
+  select coalesce(max(turn_number),0)+1 into v_turn_number
+  from public.cnc_interview_turns where session_id=p_session_id;
+
+  insert into public.cnc_interview_turns(
+    session_id,turn_number,competency_id,competency_code,question_type,
+    prompt,difficulty_level,next_action
+  ) values (
+    p_session_id,v_turn_number,v_competency_id,p_competency_code,p_question_type,
+    trim(p_prompt),p_difficulty_level,p_next_action
+  ) returning id into v_turn_id;
+
+  return jsonb_build_object('turn_id',v_turn_id,'turn_number',v_turn_number);
+end;
+$$;
+
+create or replace function public.cnc_submit_interview_response(
+  p_turn_id uuid,
+  p_response_text text,
+  p_transcript_confidence numeric
+)
+returns jsonb
+language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_session_id uuid;
+  v_candidate_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if char_length(trim(coalesce(p_response_text,''))) < 1 then raise exception 'Response text is required'; end if;
+  if char_length(p_response_text) > 20000 then raise exception 'Response exceeds 20,000 characters'; end if;
+  if p_transcript_confidence is not null and (p_transcript_confidence < 0 or p_transcript_confidence > 1) then
+    raise exception 'Transcript confidence must be between 0 and 1';
+  end if;
+
+  select s.id,s.candidate_user_id into v_session_id,v_candidate_id
+  from public.cnc_interview_turns t
+  join public.cnc_interview_sessions s on s.id=t.session_id
+  where t.id=p_turn_id and s.candidate_user_id=auth.uid() and s.status='in_progress'
+    and t.response_text is null;
+
+  if v_session_id is null then raise exception 'Open interview turn not found'; end if;
+
+  update public.cnc_interview_turns
+  set response_text=trim(p_response_text),
+      transcript_confidence=p_transcript_confidence,
+      answered_at=now(),
+      evaluation_status='pending_review'
+  where id=p_turn_id;
+
+  return jsonb_build_object('turn_id',p_turn_id,'evaluation_status','pending_review');
+end;
+$$;
+
+create or replace function public.cnc_record_reviewer_evidence(
+  p_turn_id uuid,
+  p_status text,
+  p_proficiency_level integer,
+  p_confidence numeric,
+  p_summary text,
+  p_supporting_excerpt text,
+  p_evaluator_version text default 'human-review-v1'
+)
+returns jsonb
+language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_session public.cnc_interview_sessions%rowtype;
+  v_turn public.cnc_interview_turns%rowtype;
+  v_org_role text;
+  v_blueprint_competency_id uuid;
+  v_evidence_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if p_status not in ('insufficient','partial','demonstrated','not_demonstrated') then
+    raise exception 'Invalid evidence status';
+  end if;
+  if p_proficiency_level not between 1 and 4 then raise exception 'Proficiency level must be 1–4'; end if;
+  if p_confidence is not null and (p_confidence < 0 or p_confidence > 1) then raise exception 'Confidence must be between 0 and 1'; end if;
+  if char_length(trim(coalesce(p_summary,''))) not between 1 and 2000 then raise exception 'Evidence summary is required';
+
+  select * into v_turn from public.cnc_interview_turns where id=p_turn_id;
+  if v_turn.id is null or v_turn.response_text is null then raise exception 'Answered interview turn not found'; end if;
+  select * into v_session from public.cnc_interview_sessions where id=v_turn.session_id;
+  if v_session.id is null then raise exception 'Interview session not found'; end if;
+
+  select role into v_org_role from public.cnc_organization_members
+  where organization_id=v_session.organization_id and user_id=auth.uid()
+    and role in ('owner','admin','hiring_manager','reviewer')
+  limit 1;
+  if v_org_role is null then raise exception 'Reviewer permissions are required'; end if;
+
+  select id into v_blueprint_competency_id
+  from public.cnc_blueprint_competencies
+  where blueprint_id=v_session.blueprint_id and competency_id=v_turn.competency_id;
+  if v_blueprint_competency_id is null then raise exception 'Turn competency is not in the blueprint'; end if;
+
+  insert into public.cnc_evidence_records(
+    session_id,turn_id,blueprint_competency_id,evidence_type,status,
+    proficiency_level,confidence,summary,supporting_excerpt,evaluator_version,reviewed_by,reviewed_at
+  ) values (
+    v_session.id,v_turn.id,v_blueprint_competency_id,'voice_answer',p_status,
+    p_proficiency_level,p_confidence,trim(p_summary),p_supporting_excerpt,
+    p_evaluator_version,auth.uid(),now()
+  ) returning id into v_evidence_id;
+
+  update public.cnc_interview_turns
+  set evaluation_status='evaluated',
+      evaluation=jsonb_build_object(
+        'status',p_status,
+        'proficiencyLevel',p_proficiency_level,
+        'confidence',p_confidence,
+        'summary',trim(p_summary)
+      ),
+      evaluator_version=p_evaluator_version
+  where id=p_turn_id;
+
+  return jsonb_build_object('evidence_id',v_evidence_id,'status',p_status);
+end;
+$$;
+
+revoke all on function public.cnc_create_candidate_invitation(uuid,uuid,uuid,text,text,timestamptz) from public;
+revoke all on function public.cnc_accept_candidate_invitation(text,text) from public;
+revoke all on function public.cnc_start_candidate_interview(uuid) from public;
+revoke all on function public.cnc_create_interview_turn(uuid,text,text,text,integer,jsonb) from public;
+revoke all on function public.cnc_submit_interview_response(uuid,text,numeric) from public;
+revoke all on function public.cnc_record_reviewer_evidence(uuid,text,integer,numeric,text,text,text) from public;
+
+grant execute on function public.cnc_create_candidate_invitation(uuid,uuid,uuid,text,text,timestamptz) to authenticated;
+grant execute on function public.cnc_accept_candidate_invitation(text,text) to authenticated;
+grant execute on function public.cnc_start_candidate_interview(uuid) to authenticated;
+grant execute on function public.cnc_create_interview_turn(uuid,text,text,text,integer,jsonb) to authenticated;
+grant execute on function public.cnc_submit_interview_response(uuid,text,numeric) to authenticated;
+grant execute on function public.cnc_record_reviewer_evidence(uuid,text,integer,numeric,text,text,text) to authenticated;
