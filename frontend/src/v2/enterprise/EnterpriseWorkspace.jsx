@@ -178,11 +178,11 @@ export default function EnterpriseWorkspace() {
   useEffect(() => {
     if (!selectedOrgId) return;
     loadJobs(selectedOrgId).catch(e => setError(e.message || "Could not load jobs."));
-    loadReviewQueue(selectedOrgId).catch(e => {
-      if (!["reviewer","auditor"].includes(selectedOrganization?.role)) {
-        setError(e.message || "Could not load the reviewer queue.");
-      }
-    });
+    if (["owner","admin","hiring_manager","reviewer"].includes(selectedOrganization?.role)) {
+      loadReviewQueue(selectedOrgId).catch(e => setError(e.message || "Could not load the reviewer queue."));
+    } else {
+      setReviewQueue([]);
+    }
   }, [selectedOrgId, loadJobs, loadReviewQueue, selectedOrganization?.role]);
 
   async function createOrganization(event) {
