@@ -263,7 +263,7 @@ $$;
 create or replace function public.cnc_create_organization(p_name text, p_slug text)
 returns uuid
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_id uuid;
@@ -301,7 +301,7 @@ create or replace function public.cnc_create_job_with_blueprint(
 )
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_job_id uuid;
@@ -390,7 +390,7 @@ $$;
 create or replace function public.cnc_approve_blueprint(p_blueprint_id uuid)
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_job_id uuid;
@@ -621,8 +621,7 @@ revoke all on table
   public.cnc_evidence_records,
   public.cnc_candidate_consents,
   public.cnc_assessment_reports,
-  public.cnc_audit_events,
-  public.cnc_candidate_invitations
+  public.cnc_audit_events
 from anon, authenticated;
 
 grant select, update on public.cnc_organizations to authenticated;
@@ -659,6 +658,9 @@ create table if not exists public.cnc_candidate_invitations (
   check (candidate_email = lower(trim(candidate_email)))
 );
 
+alter table public.cnc_candidate_invitations enable row level security;
+revoke all on table public.cnc_candidate_invitations from anon, authenticated;
+
 create index if not exists cnc_invitations_org_idx
   on public.cnc_candidate_invitations(organization_id, status, created_at desc);
 create index if not exists cnc_invitations_candidate_idx
@@ -692,7 +694,7 @@ create or replace function public.cnc_create_candidate_invitation(
 )
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_invitation_id uuid;
@@ -739,7 +741,7 @@ create or replace function public.cnc_accept_candidate_invitation(
 )
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_email text;
@@ -801,7 +803,7 @@ $$;
 create or replace function public.cnc_start_candidate_interview(p_invitation_id uuid)
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_invitation public.cnc_candidate_invitations%rowtype;
@@ -877,7 +879,7 @@ create or replace function public.cnc_create_interview_turn(
 )
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_session public.cnc_interview_sessions%rowtype;
@@ -939,7 +941,7 @@ create or replace function public.cnc_submit_interview_response(
 )
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_session_id uuid;
@@ -994,7 +996,7 @@ create or replace function public.cnc_record_reviewer_evidence(
 )
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_session public.cnc_interview_sessions%rowtype;
@@ -1080,7 +1082,7 @@ grant execute on function public.cnc_record_reviewer_evidence(uuid,text,integer,
 create or replace function public.cnc_complete_candidate_interview(p_session_id uuid)
 returns jsonb
 language plpgsql security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 declare
   v_org_id uuid;
