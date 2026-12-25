@@ -16,6 +16,7 @@ import CodingPlatform from "./pages/CodingPlatform";
 import Transcription from "./pages/Transcription";
 import ResumeInterview from "./pages/ResumeInterview";
 import Analytics from "./pages/Analytics";
+import EnterpriseWorkspace from "./v2/enterprise/EnterpriseWorkspace";
 
 import DesktopLayout from "./components/DesktopLayout";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -28,6 +29,8 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Login />} />
+
+            <Route path="/enterprise" element={<EnterpriseWorkspace />} />
 
             <Route
               path="/dashboard"
