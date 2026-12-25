@@ -17,6 +17,8 @@ import Transcription from "./pages/Transcription";
 import ResumeInterview from "./pages/ResumeInterview";
 import Analytics from "./pages/Analytics";
 import EnterpriseWorkspace from "./v2/enterprise/EnterpriseWorkspace";
+import CandidateInvitation from "./v2/candidate/CandidateInvitation";
+import CandidateInterview from "./v2/candidate/CandidateInterview";
 
 import DesktopLayout from "./components/DesktopLayout";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -31,6 +33,8 @@ function App() {
             <Route path="/" element={<Login />} />
 
             <Route path="/enterprise" element={<EnterpriseWorkspace />} />
+            <Route path="/candidate/invite/:token" element={<CandidateInvitation />} />
+            <Route path="/candidate/interview/:sessionId" element={<CandidateInterview />} />
 
             <Route
               path="/dashboard"
