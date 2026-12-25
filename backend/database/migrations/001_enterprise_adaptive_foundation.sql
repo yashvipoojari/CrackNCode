@@ -472,11 +472,8 @@ create policy cnc_members_select on public.cnc_organization_members
 for select to authenticated
 using (user_id = auth.uid() or public.cnc_is_org_member(organization_id));
 
-drop policy if exists cnc_members_manage on public.cnc_organization_members;
-create policy cnc_members_manage on public.cnc_organization_members
-for all to authenticated
-using (public.cnc_has_org_role(organization_id,array['owner','admin']))
-with check (public.cnc_has_org_role(organization_id,array['owner','admin']));
+-- Membership writes are intentionally RPC-only. This prevents a member
+-- with elevated access from escalating their own role through direct REST updates.
 
 drop policy if exists cnc_competencies_read on public.cnc_competency_definitions;
 create policy cnc_competencies_read on public.cnc_competency_definitions
@@ -574,7 +571,7 @@ grant execute on function public.cnc_create_job_with_blueprint(uuid,text,text,te
 grant execute on function public.cnc_approve_blueprint(uuid) to authenticated;
 
 grant select, update on public.cnc_organizations to authenticated;
-grant select, insert, update, delete on public.cnc_organization_members to authenticated;
+grant select on public.cnc_organization_members to authenticated;
 grant select on public.cnc_competency_definitions to authenticated;
 grant select, insert, update on public.cnc_job_requisitions to authenticated;
 grant select, update on public.cnc_job_blueprints to authenticated;
