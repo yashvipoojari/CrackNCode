@@ -1,5 +1,6 @@
 const express = require("express");
 const crypto = require("crypto");
+const { selectNextAction, validateControllerAction } = require("../domain/adaptive-interview");
 const requireSupabaseUser = require("../middleware/requireSupabaseUser");
 const { createSupabaseRestClient } = require("../infra/supabase-rest");
 const { analyseJobDescription, validateBlueprint } = require("../domain/job-blueprint");
@@ -153,6 +154,306 @@ router.post("/blueprints/:blueprintId/approve", async (req, res, next) => {
   try {
     const result = await clientFor(req).rpc("cnc_approve_blueprint", {
       p_blueprint_id: req.params.blueprintId
+    });
+    res.json({ result });
+  } catch (error) { next(error); }
+});
+
+
+
+router.post("/organizations/:organizationId/jobs/:jobId/invitations", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","recruiter","hiring_manager"]);
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      return res.status(400).json({ error: "Enter a valid candidate email address." });
+    }
+
+    const jobs = await client.select("cnc_job_requisitions", {
+      select: "id,organization_id,title",
+      id: "eq." + req.params.jobId,
+      organization_id: "eq." + req.params.organizationId,
+      limit: "1"
+    });
+    if (!jobs?.length) return res.status(404).json({ error: "Job requisition not found." });
+
+    const blueprints = await client.select("cnc_job_blueprints", {
+      select: "id,version,status",
+      job_id: "eq." + req.params.jobId,
+      status: "eq.approved",
+      order: "version.desc",
+      limit: "1"
+    });
+    if (!blueprints?.length) {
+      return res.status(409).json({ error: "Approve an assessment blueprint before inviting candidates." });
+    }
+
+    const token = crypto.randomBytes(32).toString("base64url");
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const result = await client.rpc("cnc_create_candidate_invitation", {
+      p_organization_id: req.params.organizationId,
+      p_job_id: req.params.jobId,
+      p_blueprint_id: blueprints[0].id,
+      p_candidate_email: email,
+      p_token_hash: tokenHash,
+      p_expires_at: expiresAt
+    });
+
+    const frontendBase = (process.env.CANDIDATE_APP_URL || (process.env.FRONTEND_URL || "http://localhost:5173").split(",")[0])
+      .trim().replace(/\/+$/, "");
+    res.status(201).json({
+      invitation: result,
+      candidateEmail: email,
+      jobTitle: jobs[0].title,
+      inviteUrl: frontendBase + "/candidate/invite/" + token,
+      expiresAt
+    });
+  } catch (error) { next(error); }
+});
+
+router.post("/invitations/accept", async (req, res, next) => {
+  try {
+    const token = String(req.body?.token || "").trim();
+    const policyVersion = String(req.body?.policyVersion || "").trim();
+    if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) {
+      return res.status(400).json({ error: "Invitation link is invalid or incomplete." });
+    }
+    if (!policyVersion || policyVersion.length > 80) {
+      return res.status(400).json({ error: "Assessment policy version is required." });
+    }
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const result = await clientFor(req).rpc("cnc_accept_candidate_invitation", {
+      p_token_hash: tokenHash,
+      p_policy_version: policyVersion
+    });
+    res.json({ invitation: result });
+  } catch (error) { next(error); }
+});
+
+router.post("/invitations/:invitationId/start", async (req, res, next) => {
+  try {
+    const result = await clientFor(req).rpc("cnc_start_candidate_interview", {
+      p_invitation_id: req.params.invitationId
+    });
+    res.status(201).json({ session: result });
+  } catch (error) { next(error); }
+});
+
+async function loadCandidateInterview(client, sessionId) {
+  const sessions = await client.select("cnc_interview_sessions", {
+    select: "id,organization_id,job_id,blueprint_id,candidate_user_id,status,time_budget_seconds,started_at,completed_at",
+    id: "eq." + sessionId,
+    limit: "1"
+  });
+  if (!sessions?.length) {
+    const error = new Error("Interview session not found or access denied.");
+    error.status = 404;
+    throw error;
+  }
+
+  const session = sessions[0];
+  const blueprints = await client.select("cnc_job_blueprints", {
+    select: "id,version,status,time_budget_seconds,max_turns,competencies:cnc_blueprint_competencies(id,competency_id,importance,minimum_level,weight,assessment_methods,evidence_criteria,question_seeds,sort_order,competency:cnc_competency_definitions(code,name))",
+    id: "eq." + session.blueprint_id,
+    limit: "1"
+  });
+  if (!blueprints?.length) {
+    const error = new Error("The approved assessment blueprint is unavailable.");
+    error.status = 409;
+    throw error;
+  }
+  const blueprint = blueprints[0];
+  const [turnRows, evidenceRows] = await Promise.all([
+    client.select("cnc_interview_turns", {
+      select: "id,turn_number,competency_code,question_type,prompt,response_text,transcript_confidence,difficulty_level,evaluation_status,evaluation,next_action,asked_at,answered_at",
+      session_id: "eq." + sessionId,
+      order: "turn_number.asc"
+    }),
+    client.select("cnc_evidence_records", {
+      select: "id,turn_id,blueprint_competency_id,status,proficiency_level,confidence,summary,created_at",
+      session_id: "eq." + sessionId,
+      order: "created_at.asc"
+    })
+  ]);
+
+  const competencies = (blueprint.competencies || []).map(item => ({
+    id: item.id,
+    code: item.competency?.code,
+    name: item.competency?.name,
+    importance: item.importance,
+    minimumLevel: item.minimum_level,
+    weight: Number(item.weight),
+    assessmentMethods: item.assessment_methods || [],
+    evidenceCriteria: item.evidence_criteria || [],
+    questionSeeds: item.question_seeds || {},
+    sortOrder: item.sort_order
+  })).filter(item => item.code);
+
+  const competencyCodeByBlueprintId = new Map(
+    (blueprint.competencies || []).map(item => [item.id, item.competency?.code])
+  );
+
+  return {
+    session,
+    blueprint: {
+      id: blueprint.id,
+      version: blueprint.version,
+      status: blueprint.status,
+      timeBudgetSeconds: blueprint.time_budget_seconds,
+      maxTurns: blueprint.max_turns,
+      competencies
+    },
+    turns: (turnRows || []).map(turn => ({
+      id: turn.id,
+      turnNumber: turn.turn_number,
+      competencyCode: turn.competency_code,
+      questionType: turn.question_type,
+      prompt: turn.prompt,
+      responseText: turn.response_text,
+      transcriptConfidence: turn.transcript_confidence,
+      difficultyLevel: turn.difficulty_level,
+      evaluationStatus: turn.evaluation_status,
+      evaluation: turn.evaluation,
+      nextAction: turn.next_action,
+      askedAt: turn.asked_at,
+      answeredAt: turn.answered_at
+    })),
+    evidence: (evidenceRows || []).map(item => ({
+      id: item.id,
+      turnId: item.turn_id,
+      competencyCode: competencyCodeByBlueprintId.get(item.blueprint_competency_id),
+      status: item.status,
+      proficiencyLevel: item.proficiency_level,
+      confidence: item.confidence,
+      summary: item.summary,
+      createdAt: item.created_at
+    })).filter(item => item.competencyCode)
+  };
+}
+
+router.get("/interviews/:sessionId", async (req, res, next) => {
+  try {
+    const data = await loadCandidateInterview(clientFor(req), req.params.sessionId);
+    res.json(data);
+  } catch (error) { next(error); }
+});
+
+router.post("/interviews/:sessionId/next", async (req, res, next) => {
+  try {
+    const client = clientFor(req);
+    const data = await loadCandidateInterview(client, req.params.sessionId);
+    const action = validateControllerAction(
+      selectNextAction({
+        blueprint: data.blueprint,
+        turns: data.turns,
+        evidence: data.evidence,
+        session: {
+          status: data.session.status,
+          startedAt: data.session.started_at,
+          timeBudgetSeconds: data.session.time_budget_seconds,
+          maxTurns: data.blueprint.maxTurns
+        }
+      }),
+      data.blueprint,
+      { status: data.session.status }
+    );
+
+    if (action.type === "await_evaluation") {
+      return res.status(202).json({
+        waitingForReview: true,
+        action,
+        message: "Your response is saved. The assessment reviewer is validating the evidence before the next adaptive question."
+      });
+    }
+
+    if (action.type === "complete") {
+      const result = await client.rpc("cnc_complete_candidate_interview", {
+        p_session_id: req.params.sessionId
+      });
+      return res.json({ completed: true, result, action });
+    }
+
+    const created = await client.rpc("cnc_create_interview_turn", {
+      p_session_id: req.params.sessionId,
+      p_competency_code: action.competencyCode,
+      p_question_type: action.questionType,
+      p_prompt: action.prompt,
+      p_difficulty_level: action.difficultyLevel || 1,
+      p_next_action: action
+    });
+    return res.status(201).json({
+      turn: {
+        id: created.turn_id,
+        turnNumber: created.turn_number,
+        competencyCode: action.competencyCode,
+        questionType: action.questionType,
+        prompt: action.prompt,
+        difficultyLevel: action.difficultyLevel || 1
+      },
+      action
+    });
+  } catch (error) { next(error); }
+});
+
+router.post("/interviews/:sessionId/turns/:turnId/response", async (req, res, next) => {
+  try {
+    const responseText = String(req.body?.responseText || "").trim();
+    const rawConfidence = req.body?.transcriptConfidence;
+    const confidence = rawConfidence === null || rawConfidence === undefined || rawConfidence === ""
+      ? null
+      : Number(rawConfidence);
+    if (confidence !== null && (!Number.isFinite(confidence) || confidence < 0 || confidence > 1)) {
+      return res.status(400).json({ error: "Transcript confidence must be between 0 and 1." });
+    }
+    const result = await clientFor(req).rpc("cnc_submit_interview_response", {
+      p_turn_id: req.params.turnId,
+      p_response_text: responseText,
+      p_transcript_confidence: confidence
+    });
+    res.json({ result });
+  } catch (error) { next(error); }
+});
+
+router.post("/organizations/:organizationId/interviews/:sessionId/turns/:turnId/review", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","hiring_manager","reviewer"]);
+    const sessions = await client.select("cnc_interview_sessions", {
+      select: "id,organization_id",
+      id: "eq." + req.params.sessionId,
+      organization_id: "eq." + req.params.organizationId,
+      limit: "1"
+    });
+    if (!sessions?.length) return res.status(404).json({ error: "Interview session not found in this organisation." });
+    const turns = await client.select("cnc_interview_turns", {
+      select: "id,session_id",
+      id: "eq." + req.params.turnId,
+      session_id: "eq." + req.params.sessionId,
+      limit: "1"
+    });
+    if (!turns?.length) return res.status(404).json({ error: "Answered interview turn not found." });
+
+    const status = req.body?.status;
+    const proficiencyLevel = Number(req.body?.proficiencyLevel);
+    const confidence = req.body?.confidence === null || req.body?.confidence === undefined
+      ? null : Number(req.body.confidence);
+    const result = await client.rpc("cnc_record_reviewer_evidence", {
+      p_turn_id: req.params.turnId,
+      p_status: status,
+      p_proficiency_level: proficiencyLevel,
+      p_confidence: confidence,
+      p_summary: String(req.body?.summary || ""),
+      p_supporting_excerpt: String(req.body?.supportingExcerpt || ""),
+      p_evaluator_version: "human-review-v1"
+    });
+    res.json({ evidence: result });
+  } catch (error) { next(error); }
+});
+
+router.post("/interviews/:sessionId/complete", async (req, res, next) => {
+  try {
+    const result = await clientFor(req).rpc("cnc_complete_candidate_interview", {
+      p_session_id: req.params.sessionId
     });
     res.json({ result });
   } catch (error) { next(error); }
