@@ -192,13 +192,92 @@ The enterprise redevelopment is being built on the separate branch `redevelopmen
 
 ### Local setup for the v2 workspace
 
-1. Apply the SQL migration to a **development Supabase project first** using the Supabase SQL Editor. Review the migration before applying it; it creates new `cnc_*` tables and does not delete or rewrite the existing application tables.
+1. The additive migrations are in `backend/database/migrations/` (001–004). They create the new `cnc_*` tables, application workflow and published-job access rules; they do not delete or rewrite the existing application tables. Apply pending migrations to your intended Supabase project before using these routes.
 2. Copy `backend/.env.v2.example` to your local backend environment file and set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `FRONTEND_URL`, and `CANDIDATE_APP_URL`. Use the same project URL/public anon-or-publishable key as the frontend. Never use a service-role key for this v2 user-scoped API.
 3. Configure the frontend with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_URL=http://localhost:5000` (see `frontend/.env.v2.example`).
 4. Start the backend and frontend in separate terminals.
 5. Sign in and open `http://localhost:5173/enterprise`.
 
 The initial job analyser uses deterministic role templates and keywords. It creates a **draft** blueprint and explicitly requires hiring-manager review. It does not claim to perform AI-based competency scoring. The adaptive controller is deterministic and evidence-bound. Candidate voice currently uses browser speech recognition/synthesis with editable captions; a production streaming voice provider and automated, validated AI evaluator remain later integrations. Until an evaluator is configured, candidate responses enter a human evidence-review queue and the next adaptive question waits for reviewer evidence. Work-sample responses also enter a human evidence-review queue and are attached to a competency in the approved blueprint. Reports distinguish not-assessed and insufficient-evidence states, include evidence excerpts, and are only shown to candidates after human review and release.
+
+
+### Separate company and employee portals
+
+The two user-facing applications are deliberately independent from the old `frontend/` app and from each other:
+
+| Application | Folder | Local URL | Purpose |
+|---|---|---|---|
+| Company portal | `company-portal/` | `http://localhost:5174` | Create/edit job descriptions, approve assessment blueprints, publish/pause/close jobs, review applications and create interview invitations. |
+| Employee portal | `employee-portal/` | `http://localhost:5175` | Browse published jobs, read the complete description, apply, track application status and open interview invitations. |
+| Backend | `backend/` | `http://localhost:5000` | Shared authenticated API, tenant permissions and database operations. |
+
+Each portal has its own `.env.example`. In each folder, copy it to `.env` and add the same Supabase URL and public anon/publishable key. Do not use a service-role key in either browser app.
+
+#### Start the backend
+
+From a terminal in the repository root:
+
+```bash
+cd backend
+npm install
+```
+
+Create `backend/.env` using `backend/.env.v2.example`. Set:
+- `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the connected Supabase project URL and public key;
+- `FRONTEND_URL=http://localhost:5173,http://localhost:5174,http://localhost:5175`;
+- `CANDIDATE_APP_URL=http://localhost:5175` so company-generated interview invitations open in the employee portal.
+
+Then run:
+
+```bash
+npm run dev
+```
+
+#### Start the company portal
+
+Open a second terminal:
+
+```bash
+cd company-portal
+npm install
+```
+
+Copy `.env.example` to `.env`, set the Supabase URL/public key and `VITE_API_URL=http://localhost:5000`, then run:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5174`.
+
+#### Start the employee portal
+
+Open a third terminal:
+
+```bash
+cd employee-portal
+npm install
+```
+
+Copy `.env.example` to `.env`, use the same Supabase URL/public key and `VITE_API_URL=http://localhost:5000`, then run:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5175`.
+
+#### How the two sides work
+
+1. A company signs in to the company portal and creates a private company workspace.
+2. The company creates a role description, reviews the proposed competency blueprint, saves it and approves the blueprint.
+3. The company publishes the job. Only open jobs with an approved latest blueprint appear in the employee portal.
+4. An employee signs in to the employee portal, opens a role, reads the full description and applies.
+5. The company sees the application in its applicants tab and can move it through review/shortlist/invited/rejected statuses.
+6. The company can create a secure interview invitation for a shortlisted employee. The invite link opens in the employee portal, where consent and the voice interview take place.
+7. Editing a published role creates a new draft blueprint version and temporarily hides the listing until the new version is approved and republished. Existing interview sessions remain pinned to the version they started with.
+
+Browsing a role does not create an interview session or share the employee's private practice history.
 
 ### Tests
 
