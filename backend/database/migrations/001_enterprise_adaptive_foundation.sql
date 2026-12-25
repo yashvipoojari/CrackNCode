@@ -650,7 +650,7 @@ using (
   )
   or exists (
     select 1 from public.cnc_interview_sessions s
-    where s.blueprint_id=blueprint_id and s.candidate_user_id=auth.uid()
+    where s.blueprint_id=public.cnc_work_simulations.blueprint_id and s.candidate_user_id=auth.uid()
   )
 );
 
@@ -1537,3 +1537,158 @@ revoke all on function public.cnc_release_assessment_report(uuid) from public, a
 grant execute on function public.cnc_generate_assessment_report(uuid) to authenticated;
 grant execute on function public.cnc_review_assessment_report(uuid) to authenticated;
 grant execute on function public.cnc_release_assessment_report(uuid) to authenticated;
+
+
+create or replace function public.cnc_submit_work_simulation(
+  p_session_id uuid,
+  p_simulation_id uuid,
+  p_response jsonb
+)
+returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_session public.cnc_interview_sessions%rowtype;
+  v_simulation public.cnc_work_simulations%rowtype;
+  v_submission_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if jsonb_typeof(p_response) <> 'object' then raise exception 'Work simulation response must be a JSON object'; end if;
+  if char_length(trim(coalesce(p_response->>'response',''))) not between 1 and 20000 then
+    raise exception 'Work simulation response must be 1–20,000 characters';
+  end if;
+
+  select * into v_session
+  from public.cnc_interview_sessions
+  where id=p_session_id and candidate_user_id=auth.uid()
+  for update;
+  if v_session.id is null then raise exception 'Interview session not found'; end if;
+  if v_session.status <> 'in_progress' then raise exception 'Interview session is not active'; end if;
+  if now() >= v_session.started_at + make_interval(secs => v_session.time_budget_seconds) then
+    raise exception 'Interview time budget has expired';
+  end if;
+
+  select * into v_simulation
+  from public.cnc_work_simulations
+  where id=p_simulation_id and job_id=v_session.job_id
+    and blueprint_id=v_session.blueprint_id and active=true;
+  if v_simulation.id is null then raise exception 'Work simulation is not part of this approved job blueprint'; end if;
+
+  insert into public.cnc_work_submissions(
+    simulation_id,session_id,candidate_user_id,response,status,submitted_at
+  ) values (
+    v_simulation.id,v_session.id,auth.uid(),p_response,'pending_review',now()
+  )
+  on conflict (simulation_id,session_id) do update
+    set response=excluded.response,submitted_at=excluded.submitted_at,updated_at=now()
+    where public.cnc_work_submissions.status='pending_review'
+  returning id into v_submission_id;
+
+  if v_submission_id is null then
+    raise exception 'This work simulation has already been reviewed and cannot be edited';
+  end if;
+
+  insert into public.cnc_audit_events(
+    organization_id,actor_user_id,action,resource_type,resource_id,metadata
+  ) values (
+    v_session.organization_id,auth.uid(),'work_simulation.submitted','work_submission',v_submission_id,
+    jsonb_build_object('simulation_id',v_simulation.id,'task_key',v_simulation.task_key)
+  );
+
+  return jsonb_build_object('submission_id',v_submission_id,'status','pending_review');
+end;
+$$;
+
+create or replace function public.cnc_record_work_submission_evidence(
+  p_submission_id uuid,
+  p_status text,
+  p_proficiency_level integer,
+  p_confidence numeric,
+  p_summary text,
+  p_supporting_excerpt text,
+  p_evaluator_version text default 'human-review-v1'
+)
+returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_submission public.cnc_work_submissions%rowtype;
+  v_session public.cnc_interview_sessions%rowtype;
+  v_simulation public.cnc_work_simulations%rowtype;
+  v_blueprint_competency_id uuid;
+  v_evidence_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if p_status not in ('insufficient','partial','demonstrated','not_demonstrated') then
+    raise exception 'Invalid evidence status';
+  end if;
+  if p_status = 'insufficient' then
+    if p_proficiency_level is not null then
+      raise exception 'Insufficient evidence must not receive a proficiency level';
+    end if;
+  elsif p_proficiency_level is null or p_proficiency_level not between 1 and 4 then
+    raise exception 'Proficiency level must be 1–4 for scoreable evidence';
+  end if;
+  if p_confidence is not null and (p_confidence < 0 or p_confidence > 1) then
+    raise exception 'Confidence must be between 0 and 1';
+  end if;
+  if char_length(trim(coalesce(p_summary,''))) not between 1 and 2000 then
+    raise exception 'Evidence summary is required';
+  end if;
+
+  select * into v_submission
+  from public.cnc_work_submissions
+  where id=p_submission_id
+  for update;
+  if v_submission.id is null then raise exception 'Work submission not found'; end if;
+  if v_submission.status <> 'pending_review' then raise exception 'Work submission has already been reviewed'; end if;
+
+  select * into v_session
+  from public.cnc_interview_sessions
+  where id=v_submission.session_id;
+  if v_session.id is null then raise exception 'Interview session not found'; end if;
+  if not private.cnc_has_org_role(v_session.organization_id,array['owner','admin','hiring_manager','reviewer']) then
+    raise exception 'Reviewer permissions are required';
+  end if;
+
+  select * into v_simulation
+  from public.cnc_work_simulations
+  where id=v_submission.simulation_id;
+  if v_simulation.id is null then raise exception 'Work simulation not found'; end if;
+
+  select id into v_blueprint_competency_id
+  from public.cnc_blueprint_competencies
+  where blueprint_id=v_session.blueprint_id
+    and competency_id=v_simulation.competency_id;
+  if v_blueprint_competency_id is null then raise exception 'Simulation competency is outside the approved blueprint'; end if;
+
+  insert into public.cnc_evidence_records(
+    session_id,turn_id,blueprint_competency_id,evidence_type,status,
+    proficiency_level,confidence,summary,supporting_excerpt,evaluator_version,reviewed_by,reviewed_at
+  ) values (
+    v_session.id,null,v_blueprint_competency_id,'simulation_action',p_status,
+    p_proficiency_level,p_confidence,trim(p_summary),p_supporting_excerpt,
+    p_evaluator_version,auth.uid(),now()
+  ) returning id into v_evidence_id;
+
+  update public.cnc_work_submissions
+  set status='reviewed',reviewer_user_id=auth.uid(),reviewed_at=now(),updated_at=now()
+  where id=p_submission_id;
+
+  insert into public.cnc_audit_events(
+    organization_id,actor_user_id,action,resource_type,resource_id,metadata
+  ) values (
+    v_session.organization_id,auth.uid(),'work_simulation.reviewed','work_submission',p_submission_id,
+    jsonb_build_object('evidence_id',v_evidence_id,'status',p_status)
+  );
+
+  return jsonb_build_object('evidence_id',v_evidence_id,'status',p_status);
+end;
+$$;
+
+revoke all on function public.cnc_submit_work_simulation(uuid,uuid,jsonb) from public, anon, authenticated;
+revoke all on function public.cnc_record_work_submission_evidence(uuid,text,integer,numeric,text,text,text) from public, anon, authenticated;
+grant execute on function public.cnc_submit_work_simulation(uuid,uuid,jsonb) to authenticated;
+grant execute on function public.cnc_record_work_submission_evidence(uuid,text,integer,numeric,text,text,text) to authenticated;
