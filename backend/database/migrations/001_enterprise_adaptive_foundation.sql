@@ -791,13 +791,7 @@ begin
 
   if v_invitation.id is null then raise exception 'Accepted invitation not found'; end if;
   if v_invitation.expires_at <= now() then raise exception 'Invitation has expired'; end if;
-  if v_invitation.status = 'in_progress' then
-    select id into v_session_id from public.cnc_interview_sessions
-    where invitation_id = v_invitation.id and candidate_user_id = auth.uid();
-    if v_session_id is not null then
-      return jsonb_build_object('session_id',v_session_id,'status','in_progress','resumed',true);
-    end if;
-  elsif v_invitation.status <> 'accepted' then
+  if v_invitation.status not in ('accepted','in_progress') then
     raise exception 'Invitation is not ready for an interview';
   end if;
   if not exists (
@@ -807,6 +801,14 @@ begin
       and c.consent_type='assessment_processing'
       and c.granted=true and c.revoked_at is null
   ) then raise exception 'Assessment consent is required'; end if;
+
+  if v_invitation.status = 'in_progress' then
+    select id into v_session_id from public.cnc_interview_sessions
+    where invitation_id = v_invitation.id and candidate_user_id = auth.uid();
+    if v_session_id is not null then
+      return jsonb_build_object('session_id',v_session_id,'status','in_progress','resumed',true);
+    end if;
+  end if;
 
   select time_budget_seconds into v_time_budget
   from public.cnc_job_blueprints where id=v_invitation.blueprint_id and status='approved';
@@ -943,7 +945,14 @@ begin
       end
   where id=p_turn_id;
 
-  return jsonb_build_object('turn_id',p_turn_id,'evaluation_status','pending_review');
+  return jsonb_build_object(
+    'turn_id',p_turn_id,
+    'evaluation_status',case
+      when p_transcript_confidence is not null and p_transcript_confidence < 0.72
+        then 'not_evaluable'
+      else 'pending_review'
+    end
+  );
 end;
 $$;
 
