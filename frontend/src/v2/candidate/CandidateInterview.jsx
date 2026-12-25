@@ -43,6 +43,9 @@ export default function CandidateInterview() {
   const [remainingSeconds, setRemainingSeconds] = useState(null);
   const [candidateReport, setCandidateReport] = useState(null);
   const [reportMessage, setReportMessage] = useState("");
+  const [simulations, setSimulations] = useState([]);
+  const [simulationDrafts, setSimulationDrafts] = useState({});
+  const [simulationWorking, setSimulationWorking] = useState("");
   const recognitionRef = useRef(null);
 
   const formatRemaining = seconds => {
@@ -97,6 +100,14 @@ export default function CandidateInterview() {
         const data = await candidateApi(`/interviews/${sessionId}`);
         if (!active) return;
         setSession(data);
+        const simulationData = await candidateApi(`/interviews/${sessionId}/simulations`);
+        if (!active) return;
+        const tasks = simulationData.simulations || [];
+        setSimulations(tasks);
+        setSimulationDrafts(Object.fromEntries(tasks.map(task => [
+          task.id,
+          task.submission?.response?.response || ""
+        ])));
         const unanswered = [...(data.turns || [])].reverse().find(item => !item.responseText);
         if (unanswered) {
           setTurn({
@@ -238,6 +249,26 @@ export default function CandidateInterview() {
     }
   }
 
+  async function submitSimulation(simulationId) {
+    const response = String(simulationDrafts[simulationId] || "").trim();
+    if (!response) {
+      setError("Write your response to the work simulation before submitting.");
+      return;
+    }
+    setError("");
+    setSimulationWorking(simulationId);
+    try {
+      await candidateApi(`/interviews/${sessionId}/simulations/${simulationId}/submission`, { response });
+      const refreshed = await candidateApi(`/interviews/${sessionId}/simulations`);
+      setSimulations(refreshed.simulations || []);
+      setStatus("Your work simulation has been submitted for evidence review.");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSimulationWorking("");
+    }
+  }
+
   async function endInterview() {
     setError("");
     setWorking(true);
@@ -281,6 +312,55 @@ export default function CandidateInterview() {
         </div>
 
         {error && <div className="cnc-candidate-error" role="alert">{error}</div>}
+
+        {!completed && simulations.map(simulation => (
+          <section className="cnc-simulation-card" key={simulation.id}>
+            <div className="cnc-question-meta">
+              <span>PRACTICAL WORK SAMPLE</span>
+              <span>{simulation.work_type?.replaceAll("_"," ")}</span>
+              <span>{simulation.competency?.name || simulation.competency?.code}</span>
+            </div>
+            <h2>{simulation.title}</h2>
+            <p className="cnc-simulation-instructions">{simulation.instructions}</p>
+            <div className="cnc-simulation-scenario">
+              {Object.entries(simulation.scenario || {}).map(([key,value]) => (
+                <div className="cnc-scenario-block" key={key}>
+                  <strong>{key.replaceAll("_"," ")}</strong>
+                  {Array.isArray(value) ? (
+                    <ul>{value.map((item,index) => (
+                      <li key={index}>
+                        {typeof item === "string" ? item : Object.entries(item || {}).map(([k,v])=>`${k.replaceAll("_"," ")}: ${v}`).join(" · ")}
+                      </li>
+                    ))}</ul>
+                  ) : <p>{String(value)}</p>}
+                </div>
+              ))}
+            </div>
+            <div className="cnc-simulation-deliverables">
+              <strong>Your deliverables</strong>
+              <ul>{(simulation.expected_deliverables || []).map((item,index)=><li key={index}>{item}</li>)}</ul>
+              <small>AI assistance policy for this task: {simulation.ai_policy}. Be transparent about any assistance used in your response.</small>
+            </div>
+            <label className="cnc-answer-label" htmlFor={`simulation-${simulation.id}`}>Your work sample response</label>
+            <textarea
+              id={`simulation-${simulation.id}`}
+              value={simulationDrafts[simulation.id] || ""}
+              disabled={simulation.submission?.status === "reviewed" || remainingSeconds === 0}
+              onChange={e=>setSimulationDrafts(current=>({...current,[simulation.id]:e.target.value}))}
+              rows={7}
+              maxLength={20000}
+              placeholder="Explain your investigation, assumptions, decision, deliverables and how you would validate the outcome."
+            />
+            <div className="cnc-question-footer">
+              <small>{simulation.submission?.status === "reviewed" ? "Your response has been reviewed and its evidence has been recorded." : simulation.submission?.status === "pending_review" ? "Response submitted. You can revise it until a reviewer records evidence." : `${Math.round(simulation.duration_seconds / 60)} minute suggested work sample. This is part of the same job-specific assessment.`}</small>
+              {simulation.submission?.status !== "reviewed" && (
+                <button className="cnc-candidate-primary" disabled={Boolean(simulationWorking) || remainingSeconds === 0 || !(simulationDrafts[simulation.id] || "").trim()} onClick={()=>submitSimulation(simulation.id)}>
+                  {simulationWorking === simulation.id ? "Submitting…" : simulation.submission ? "Update submission" : "Submit work sample"}
+                </button>
+              )}
+            </div>
+          </section>
+        ))}
 
         {!completed && turn && (
           <section className="cnc-question-card">
