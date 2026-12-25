@@ -616,7 +616,7 @@ create table if not exists public.cnc_candidate_invitations (
   candidate_user_id uuid references auth.users(id) on delete set null,
   token_hash text not null unique,
   status text not null default 'invited'
-    check (status in ('invited','accepted','completed','revoked','expired')),
+    check (status in ('invited','accepted','in_progress','completed','revoked','expired')),
   invited_by uuid not null references auth.users(id) on delete restrict,
   expires_at timestamptz not null,
   accepted_at timestamptz,
@@ -629,6 +629,14 @@ create index if not exists cnc_invitations_org_idx
   on public.cnc_candidate_invitations(organization_id, status, created_at desc);
 create index if not exists cnc_invitations_candidate_idx
   on public.cnc_candidate_invitations(candidate_user_id, status, created_at desc);
+
+alter table public.cnc_interview_sessions
+  add column if not exists invitation_id uuid references public.cnc_candidate_invitations(id) on delete set null;
+
+create unique index if not exists cnc_interview_sessions_invitation_unique
+  on public.cnc_interview_sessions(invitation_id)
+  where invitation_id is not null;
+
 
 drop policy if exists cnc_invitations_read on public.cnc_candidate_invitations;
 create policy cnc_invitations_read on public.cnc_candidate_invitations
@@ -764,8 +772,16 @@ begin
   for update;
 
   if v_invitation.id is null then raise exception 'Accepted invitation not found'; end if;
-  if v_invitation.status <> 'accepted' then raise exception 'Invitation is not ready for an interview'; end if;
   if v_invitation.expires_at <= now() then raise exception 'Invitation has expired'; end if;
+  if v_invitation.status = 'in_progress' then
+    select id into v_session_id from public.cnc_interview_sessions
+    where invitation_id = v_invitation.id and candidate_user_id = auth.uid();
+    if v_session_id is not null then
+      return jsonb_build_object('session_id',v_session_id,'status','in_progress','resumed',true);
+    end if;
+  elsif v_invitation.status <> 'accepted' then
+    raise exception 'Invitation is not ready for an interview';
+  end if;
   if not exists (
     select 1 from public.cnc_candidate_consents c
     where c.candidate_user_id=auth.uid()
@@ -780,12 +796,16 @@ begin
   if v_time_budget is null then raise exception 'The approved assessment blueprint is unavailable'; end if;
 
   insert into public.cnc_interview_sessions(
-    organization_id,job_id,blueprint_id,candidate_user_id,status,
+    organization_id,job_id,blueprint_id,candidate_user_id,invitation_id,status,
     time_budget_seconds,started_at,created_by
   ) values (
     v_invitation.organization_id,v_invitation.job_id,v_invitation.blueprint_id,
-    auth.uid(),'in_progress',v_time_budget,now(),v_invitation.invited_by
+    auth.uid(),v_invitation.id,'in_progress',v_time_budget,now(),v_invitation.invited_by
   ) returning id into v_session_id;
+
+  update public.cnc_candidate_invitations
+  set status='in_progress',updated_at=now()
+  where id=v_invitation.id;
 
   insert into public.cnc_audit_events(
     organization_id,actor_user_id,action,resource_type,resource_id
@@ -849,6 +869,10 @@ begin
 
   select coalesce(max(turn_number),0)+1 into v_turn_number
   from public.cnc_interview_turns where session_id=p_session_id;
+
+  if v_turn_number > (select max_turns from public.cnc_job_blueprints where id=v_session.blueprint_id) then
+    raise exception 'Interview turn limit has been reached';
+  end if;
 
   insert into public.cnc_interview_turns(
     session_id,turn_number,competency_id,competency_code,question_type,
@@ -1005,6 +1029,10 @@ begin
   ) values (
     v_org_id,auth.uid(),'interview.completed','interview_session',p_session_id
   );
+  update public.cnc_candidate_invitations
+  set status='completed',updated_at=now()
+  where id=(select invitation_id from public.cnc_interview_sessions where id=p_session_id);
+
 
   return jsonb_build_object('session_id',p_session_id,'status','completed');
 end;
