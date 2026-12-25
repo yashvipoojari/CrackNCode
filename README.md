@@ -183,9 +183,11 @@ The enterprise redevelopment is being built on the separate branch `redevelopmen
 - Authenticated enterprise API: `/api/v2`
 - Company workspace and job blueprint review: `/enterprise`
 - Candidate invitation/consent: `/candidate/invite/:token`
-- Voice-first candidate interview: `/candidate/interview/:sessionId`
-- Recruiter evidence-review queue: available to owner/admin/hiring-manager/reviewer roles in `/enterprise`
-- Candidate session APIs and adaptive next-action controller: `/api/v2/interviews/*`
+- Voice-first candidate interview with browser speech/captions and timer: `/candidate/interview/:sessionId`
+- Job-specific work samples: software incident debugging; business requirements/data analysis; SAP/finance payment reconciliation.
+- Recruiter evidence-review queues for spoken answers and work samples.
+- Evidence report lifecycle: draft generation → human review → hiring-manager release to the candidate.
+- Candidate session and simulation APIs plus deterministic adaptive controller: `/api/v2/interviews/*`
 - Non-destructive Supabase schema: `backend/database/migrations/001_enterprise_adaptive_foundation.sql`
 
 ### Local setup for the v2 workspace
@@ -196,7 +198,7 @@ The enterprise redevelopment is being built on the separate branch `redevelopmen
 4. Start the backend and frontend in separate terminals.
 5. Sign in and open `http://localhost:5173/enterprise`.
 
-The initial job analyser uses deterministic role templates and keywords. It creates a **draft** blueprint and explicitly requires hiring-manager review. It does not claim to perform AI-based competency scoring. The adaptive controller is deterministic and tested independently. The candidate voice UI currently uses browser speech recognition/synthesis with editable captions; a production streaming voice provider and automated, validated AI evaluator remain later integrations. Until an evaluator is configured, candidate responses enter a human evidence-review queue and the next adaptive question waits for reviewer evidence.
+The initial job analyser uses deterministic role templates and keywords. It creates a **draft** blueprint and explicitly requires hiring-manager review. It does not claim to perform AI-based competency scoring. The adaptive controller is deterministic and evidence-bound. Candidate voice currently uses browser speech recognition/synthesis with editable captions; a production streaming voice provider and automated, validated AI evaluator remain later integrations. Until an evaluator is configured, candidate responses enter a human evidence-review queue and the next adaptive question waits for reviewer evidence. Work-sample responses also enter a human evidence-review queue and are attached to a competency in the approved blueprint. Reports distinguish not-assessed and insufficient-evidence states, include evidence excerpts, and are only shown to candidates after human review and release.
 
 ### Tests
 
