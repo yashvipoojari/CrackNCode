@@ -124,3 +124,23 @@
 .cnc-review-form .cnc-primary-button { align-self: flex-start; }
 @media(max-width:900px) { .cnc-review-list { grid-template-columns: 1fr; } }
 @media(max-width:650px) { .cnc-invite-link { flex-direction: column; align-items: stretch; } .cnc-invite-link button { align-self: flex-start; } }
+
+
+.cnc-pipeline-panel { max-width: 1440px; margin: 20px auto 0; }
+.cnc-pipeline-panel > p { color: var(--cnc-muted); font-size: 12px; line-height: 1.6; }
+.cnc-pipeline-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 20px; }
+.cnc-pipeline-column { min-width: 0; }
+.cnc-pipeline-column h3 { color: var(--cnc-text); font-size: 14px; margin: 0 0 12px; }
+.cnc-pipeline-empty { color: var(--cnc-muted); background: rgba(7,15,24,.45); border: 1px dashed #34475b; border-radius: 12px; padding: 22px; font-size: 11px; }
+.cnc-pipeline-item { display: flex; flex-direction: column; gap: 6px; padding: 13px; background: rgba(7,15,24,.55); border: 1px solid #2b3a4d; border-radius: 12px; margin-bottom: 9px; min-width: 0; }
+.cnc-pipeline-item strong { color: var(--cnc-text); font-size: 11px; overflow-wrap: anywhere; }
+.cnc-pipeline-item > span:not(.cnc-pipeline-status) { color: #c5d2de; font-size: 10px; }
+.cnc-pipeline-item small { color: var(--cnc-muted); font-size: 9px; }
+.cnc-pipeline-status { align-self: flex-start; border-radius: 999px; padding: 5px 8px; background: #273244; color: #c3d1de; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+.cnc-pipeline-status.status-completed, .cnc-pipeline-status.status-released { color: #9de8d8; background: rgba(36,139,116,.15); }
+.cnc-pipeline-status.status-in_progress, .cnc-pipeline-status.status-accepted, .cnc-pipeline-status.status-reviewed { color: #aed5f4; background: rgba(66,130,176,.16); }
+.cnc-pipeline-status.status-invited, .cnc-pipeline-status.status-draft { color: #eacb8b; background: rgba(173,126,42,.15); }
+.cnc-pipeline-status.status-expired, .cnc-pipeline-status.status-revoked { color: #e9aab0; background: rgba(160,65,78,.14); }
+.cnc-report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 3px; }
+.cnc-report-actions .cnc-primary-button, .cnc-report-actions .cnc-secondary-button, .cnc-pipeline-item > .cnc-secondary-button { align-self: flex-start; padding: 8px 11px; font-size: 10px; }
+@media(max-width:900px) { .cnc-pipeline-grid { grid-template-columns: 1fr; } }
