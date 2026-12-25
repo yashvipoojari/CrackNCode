@@ -1017,7 +1017,9 @@ begin
     raise exception 'Proficiency level must be 1–4 for scoreable evidence';
   end if;
   if p_confidence is not null and (p_confidence < 0 or p_confidence > 1) then raise exception 'Confidence must be between 0 and 1'; end if;
-  if char_length(trim(coalesce(p_summary,''))) not between 1 and 2000 then raise exception 'Evidence summary is required';
+  if char_length(trim(coalesce(p_summary,''))) not between 1 and 2000 then
+    raise exception 'Evidence summary is required';
+  end if;
 
   select * into v_turn from public.cnc_interview_turns where id=p_turn_id;
   if v_turn.id is null or v_turn.response_text is null then raise exception 'Answered interview turn not found'; end if;
