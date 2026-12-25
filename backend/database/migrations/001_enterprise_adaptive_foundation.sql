@@ -98,6 +98,48 @@ create table if not exists public.cnc_blueprint_competencies (
 create index if not exists cnc_blueprint_competencies_order_idx
   on public.cnc_blueprint_competencies(blueprint_id, sort_order);
 
+
+-- One approved, role-specific work simulation is provisioned per job blueprint.
+create table if not exists public.cnc_work_simulations (
+  id uuid primary key default gen_random_uuid(),
+  job_id uuid not null references public.cnc_job_requisitions(id) on delete cascade,
+  blueprint_id uuid not null references public.cnc_job_blueprints(id) on delete cascade,
+  competency_id uuid not null references public.cnc_competency_definitions(id) on delete restrict,
+  task_key text not null,
+  title text not null,
+  work_type text not null check (work_type in ('debugging_case','business_case','finance_case')),
+  instructions text not null,
+  scenario jsonb not null default '{}'::jsonb,
+  expected_deliverables text[] not null default array[]::text[],
+  ai_policy text not null default 'permitted' check (ai_policy in ('prohibited','permitted','required')),
+  duration_seconds integer not null default 1200 check (duration_seconds between 300 and 5400),
+  active boolean not null default true,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  unique (blueprint_id,task_key)
+);
+
+create index if not exists cnc_work_simulations_blueprint_idx
+  on public.cnc_work_simulations(blueprint_id,active);
+
+create table if not exists public.cnc_work_submissions (
+  id uuid primary key default gen_random_uuid(),
+  simulation_id uuid not null references public.cnc_work_simulations(id) on delete restrict,
+  session_id uuid not null references public.cnc_interview_sessions(id) on delete cascade,
+  candidate_user_id uuid not null references auth.users(id) on delete restrict,
+  response jsonb not null,
+  status text not null default 'pending_review' check (status in ('pending_review','reviewed')),
+  submitted_at timestamptz not null default now(),
+  reviewer_user_id uuid references auth.users(id) on delete set null,
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (simulation_id,session_id)
+);
+
+create index if not exists cnc_work_submissions_session_idx
+  on public.cnc_work_submissions(session_id,status,submitted_at desc);
+
 create table if not exists public.cnc_interview_sessions (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.cnc_organizations(id) on delete cascade,
@@ -460,6 +502,34 @@ alter table public.cnc_competency_definitions enable row level security;
 alter table public.cnc_job_requisitions enable row level security;
 alter table public.cnc_job_blueprints enable row level security;
 alter table public.cnc_blueprint_competencies enable row level security;
+alter table public.cnc_work_simulations enable row level security;
+alter table public.cnc_work_submissions enable row level security;
+
+drop policy if exists cnc_work_simulations_read on public.cnc_work_simulations;
+create policy cnc_work_simulations_read on public.cnc_work_simulations
+for select to authenticated
+using (
+  exists (
+    select 1 from public.cnc_job_requisitions j
+    where j.id=job_id and private.cnc_is_org_member(j.organization_id)
+  )
+  or exists (
+    select 1 from public.cnc_interview_sessions s
+    where s.blueprint_id=blueprint_id and s.candidate_user_id=auth.uid()
+  )
+);
+
+drop policy if exists cnc_work_submissions_read on public.cnc_work_submissions;
+create policy cnc_work_submissions_read on public.cnc_work_submissions
+for select to authenticated
+using (
+  candidate_user_id=auth.uid()
+  or exists (
+    select 1 from public.cnc_interview_sessions s
+    where s.id=session_id and private.cnc_is_org_member(s.organization_id)
+  )
+);
+
 alter table public.cnc_interview_sessions enable row level security;
 alter table public.cnc_interview_turns enable row level security;
 alter table public.cnc_evidence_records enable row level security;
@@ -628,6 +698,8 @@ revoke all on table
   public.cnc_evidence_records,
   public.cnc_candidate_consents,
   public.cnc_assessment_reports,
+  public.cnc_work_simulations,
+  public.cnc_work_submissions,
   public.cnc_audit_events
 from anon, authenticated;
 
@@ -642,6 +714,8 @@ grant select on public.cnc_interview_turns to authenticated;
 grant select on public.cnc_evidence_records to authenticated;
 grant select on public.cnc_candidate_consents to authenticated;
 grant select on public.cnc_assessment_reports to authenticated;
+grant select on public.cnc_work_simulations to authenticated;
+grant select on public.cnc_work_submissions to authenticated;
 grant select on public.cnc_audit_events to authenticated;
 
 
