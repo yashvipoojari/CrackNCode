@@ -80,7 +80,7 @@ function selectNextAction({
     }
 
     if (latestEvidence.status === "insufficient" || latestEvidence.status === "partial") {
-      const useApplication = latestEvidence.status === "partial" && competency.assessmentMethods?.some(m => m === "simulation" || m === "case_study");
+      const useApplication = latestEvidence.status === "partial" && competency.assessmentMethods?.some(m => m === "simulation" || m === "case_study" || m === "code");
       return {
         type: useApplication ? "ask_application" : "ask_probe",
         competencyCode: code,
