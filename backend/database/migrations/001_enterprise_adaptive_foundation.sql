@@ -4,6 +4,11 @@
 
 create extension if not exists pgcrypto;
 
+-- Internal RLS helpers live outside PostgREST's exposed public schema.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
 create table if not exists public.cnc_organizations (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(trim(name)) between 2 and 120),
@@ -202,10 +207,10 @@ create index if not exists cnc_audit_org_created_idx
   on public.cnc_audit_events(organization_id, created_at desc);
 
 -- Helper functions are SECURITY DEFINER to avoid recursive membership policies.
-create or replace function public.cnc_is_org_member(p_organization_id uuid)
+create or replace function private.cnc_is_org_member(p_organization_id uuid)
 returns boolean
 language sql stable security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select exists (
     select 1 from public.cnc_organization_members m
@@ -214,10 +219,10 @@ as $$
   );
 $$;
 
-create or replace function public.cnc_has_org_role(p_organization_id uuid, p_roles text[])
+create or replace function private.cnc_has_org_role(p_organization_id uuid, p_roles text[])
 returns boolean
 language sql stable security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select exists (
     select 1 from public.cnc_organization_members m
@@ -227,22 +232,22 @@ as $$
   );
 $$;
 
-create or replace function public.cnc_can_access_session(p_session_id uuid)
+create or replace function private.cnc_can_access_session(p_session_id uuid)
 returns boolean
 language sql stable security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select exists (
     select 1 from public.cnc_interview_sessions s
     where s.id = p_session_id
-      and (s.candidate_user_id = auth.uid() or public.cnc_is_org_member(s.organization_id))
+      and (s.candidate_user_id = auth.uid() or private.cnc_is_org_member(s.organization_id))
   );
 $$;
 
-create or replace function public.cnc_can_manage_blueprint(p_blueprint_id uuid)
+create or replace function private.cnc_can_manage_blueprint(p_blueprint_id uuid)
 returns boolean
 language sql stable security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select exists (
     select 1
@@ -250,7 +255,7 @@ as $$
     join public.cnc_job_requisitions j on j.id = b.job_id
     where b.id = p_blueprint_id
       and b.status = 'draft'
-      and public.cnc_has_org_role(j.organization_id, array['owner','admin','recruiter','hiring_manager'])
+      and private.cnc_has_org_role(j.organization_id, array['owner','admin','recruiter','hiring_manager'])
   );
 $$;
 
@@ -303,12 +308,13 @@ declare
   v_blueprint_id uuid;
   v_competency jsonb;
   v_competency_id uuid;
+  v_competency_family text;
   v_index integer := 0;
 begin
   if auth.uid() is null then
     raise exception 'Authentication required';
   end if;
-  if not public.cnc_has_org_role(
+  if not private.cnc_has_org_role(
     p_organization_id,
     array['owner','admin','recruiter','hiring_manager']
   ) then
@@ -336,12 +342,16 @@ begin
 
   for v_competency in select value from jsonb_array_elements(p_competencies)
   loop
-    select id into v_competency_id
+    select id, job_family into v_competency_id, v_competency_family
     from public.cnc_competency_definitions
     where code = v_competency->>'code' and active = true;
 
     if v_competency_id is null then
       raise exception 'Unknown or inactive competency code: %', v_competency->>'code';
+    end if;
+    if v_competency_family not in (p_job_family, 'cross_functional') then
+      raise exception 'Competency % is not compatible with job family %',
+        v_competency->>'code', p_job_family;
     end if;
 
     insert into public.cnc_blueprint_competencies(
@@ -396,7 +406,7 @@ begin
   if v_job_id is null then
     raise exception 'Draft blueprint not found';
   end if;
-  if not public.cnc_has_org_role(v_org_id, array['owner','admin','hiring_manager']) then
+  if not private.cnc_has_org_role(v_org_id, array['owner','admin','hiring_manager']) then
     raise exception 'Only an owner, admin or hiring manager can approve a blueprint';
   end if;
   if not exists (
@@ -459,18 +469,18 @@ alter table public.cnc_audit_events enable row level security;
 
 drop policy if exists cnc_org_select on public.cnc_organizations;
 create policy cnc_org_select on public.cnc_organizations
-for select to authenticated using (public.cnc_is_org_member(id));
+for select to authenticated using (private.cnc_is_org_member(id));
 
 drop policy if exists cnc_org_update on public.cnc_organizations;
 create policy cnc_org_update on public.cnc_organizations
 for update to authenticated
-using (public.cnc_has_org_role(id,array['owner','admin']))
-with check (public.cnc_has_org_role(id,array['owner','admin']));
+using (private.cnc_has_org_role(id,array['owner','admin']))
+with check (private.cnc_has_org_role(id,array['owner','admin']));
 
 drop policy if exists cnc_members_select on public.cnc_organization_members;
 create policy cnc_members_select on public.cnc_organization_members
 for select to authenticated
-using (user_id = auth.uid() or public.cnc_is_org_member(organization_id));
+using (user_id = auth.uid() or private.cnc_is_org_member(organization_id));
 
 -- Membership writes are intentionally RPC-only. This prevents a member
 -- with elevated access from escalating their own role through direct REST updates.
@@ -481,21 +491,21 @@ for select to authenticated using (active = true);
 
 drop policy if exists cnc_jobs_read on public.cnc_job_requisitions;
 create policy cnc_jobs_read on public.cnc_job_requisitions
-for select to authenticated using (public.cnc_is_org_member(organization_id));
+for select to authenticated using (private.cnc_is_org_member(organization_id));
 
 drop policy if exists cnc_jobs_create on public.cnc_job_requisitions;
 create policy cnc_jobs_create on public.cnc_job_requisitions
 for insert to authenticated
 with check (
  created_by = auth.uid()
- and public.cnc_has_org_role(organization_id,array['owner','admin','recruiter','hiring_manager'])
+ and private.cnc_has_org_role(organization_id,array['owner','admin','recruiter','hiring_manager'])
 );
 
 drop policy if exists cnc_jobs_update on public.cnc_job_requisitions;
 create policy cnc_jobs_update on public.cnc_job_requisitions
 for update to authenticated
-using (public.cnc_has_org_role(organization_id,array['owner','admin','recruiter','hiring_manager']))
-with check (public.cnc_has_org_role(organization_id,array['owner','admin','recruiter','hiring_manager']));
+using (private.cnc_has_org_role(organization_id,array['owner','admin','recruiter','hiring_manager']))
+with check (private.cnc_has_org_role(organization_id,array['owner','admin','recruiter','hiring_manager']));
 
 drop policy if exists cnc_jobs_candidate_read on public.cnc_job_requisitions;
 create policy cnc_jobs_candidate_read on public.cnc_job_requisitions
@@ -511,7 +521,7 @@ for select to authenticated
 using (
   exists (
     select 1 from public.cnc_job_requisitions j
-    where j.id = job_id and public.cnc_is_org_member(j.organization_id)
+    where j.id = job_id and private.cnc_is_org_member(j.organization_id)
   )
   or exists (
     select 1 from public.cnc_interview_sessions s
@@ -522,8 +532,8 @@ using (
 drop policy if exists cnc_blueprints_update on public.cnc_job_blueprints;
 create policy cnc_blueprints_update on public.cnc_job_blueprints
 for update to authenticated
-using (public.cnc_can_manage_blueprint(id))
-with check (public.cnc_can_manage_blueprint(id));
+using (private.cnc_can_manage_blueprint(id))
+with check (private.cnc_can_manage_blueprint(id));
 
 drop policy if exists cnc_blueprint_competencies_read on public.cnc_blueprint_competencies;
 create policy cnc_blueprint_competencies_read on public.cnc_blueprint_competencies
@@ -533,7 +543,7 @@ using (
     select 1 from public.cnc_job_blueprints b
     where b.id = blueprint_id and exists (
       select 1 from public.cnc_job_requisitions j
-      where j.id = b.job_id and public.cnc_is_org_member(j.organization_id)
+      where j.id = b.job_id and private.cnc_is_org_member(j.organization_id)
     )
   )
   or exists (
@@ -545,28 +555,28 @@ using (
 drop policy if exists cnc_blueprint_competencies_manage on public.cnc_blueprint_competencies;
 create policy cnc_blueprint_competencies_manage on public.cnc_blueprint_competencies
 for all to authenticated
-using (public.cnc_can_manage_blueprint(blueprint_id))
-with check (public.cnc_can_manage_blueprint(blueprint_id));
+using (private.cnc_can_manage_blueprint(blueprint_id))
+with check (private.cnc_can_manage_blueprint(blueprint_id));
 
 drop policy if exists cnc_sessions_read on public.cnc_interview_sessions;
 create policy cnc_sessions_read on public.cnc_interview_sessions
 for select to authenticated
-using (candidate_user_id = auth.uid() or public.cnc_is_org_member(organization_id));
+using (candidate_user_id = auth.uid() or private.cnc_is_org_member(organization_id));
 
 drop policy if exists cnc_turns_read on public.cnc_interview_turns;
 create policy cnc_turns_read on public.cnc_interview_turns
-for select to authenticated using (public.cnc_can_access_session(session_id));
+for select to authenticated using (private.cnc_can_access_session(session_id));
 
 drop policy if exists cnc_evidence_read on public.cnc_evidence_records;
 create policy cnc_evidence_read on public.cnc_evidence_records
-for select to authenticated using (public.cnc_can_access_session(session_id));
+for select to authenticated using (private.cnc_can_access_session(session_id));
 
 drop policy if exists cnc_consents_select on public.cnc_candidate_consents;
 create policy cnc_consents_select on public.cnc_candidate_consents
 for select to authenticated
 using (
  candidate_user_id = auth.uid()
- or public.cnc_is_org_member(organization_id)
+ or private.cnc_is_org_member(organization_id)
 );
 
 drop policy if exists cnc_reports_read on public.cnc_assessment_reports;
@@ -575,29 +585,45 @@ for select to authenticated
 using (exists (
  select 1 from public.cnc_interview_sessions s
  where s.id = session_id
- and (s.candidate_user_id = auth.uid() or public.cnc_is_org_member(s.organization_id))
+ and (s.candidate_user_id = auth.uid() or private.cnc_is_org_member(s.organization_id))
 ));
 
 drop policy if exists cnc_audit_read on public.cnc_audit_events;
 create policy cnc_audit_read on public.cnc_audit_events
 for select to authenticated
-using (organization_id is not null and public.cnc_has_org_role(organization_id,array['owner','admin','auditor']));
+using (organization_id is not null and private.cnc_has_org_role(organization_id,array['owner','admin','auditor']));
 
-revoke all on function public.cnc_is_org_member(uuid) from public;
-revoke all on function public.cnc_has_org_role(uuid,text[]) from public;
-revoke all on function public.cnc_can_access_session(uuid) from public;
-revoke all on function public.cnc_can_manage_blueprint(uuid) from public;
-grant execute on function public.cnc_is_org_member(uuid) to authenticated;
-grant execute on function public.cnc_has_org_role(uuid,text[]) to authenticated;
-grant execute on function public.cnc_can_access_session(uuid) to authenticated;
-grant execute on function public.cnc_can_manage_blueprint(uuid) to authenticated;
+revoke all on function private.cnc_is_org_member(uuid) from public, anon, authenticated;
+revoke all on function private.cnc_has_org_role(uuid,text[]) from public, anon, authenticated;
+revoke all on function private.cnc_can_access_session(uuid) from public, anon, authenticated;
+revoke all on function private.cnc_can_manage_blueprint(uuid) from public, anon, authenticated;
+grant execute on function private.cnc_is_org_member(uuid) to authenticated;
+grant execute on function private.cnc_has_org_role(uuid,text[]) to authenticated;
+grant execute on function private.cnc_can_access_session(uuid) to authenticated;
+grant execute on function private.cnc_can_manage_blueprint(uuid) to authenticated;
 
-revoke all on function public.cnc_create_organization(text,text) from public;
-revoke all on function public.cnc_create_job_with_blueprint(uuid,text,text,text,text,integer,jsonb) from public;
-revoke all on function public.cnc_approve_blueprint(uuid) from public;
+revoke all on function public.cnc_create_organization(text,text) from public, anon, authenticated;
+revoke all on function public.cnc_create_job_with_blueprint(uuid,text,text,text,text,integer,jsonb) from public, anon, authenticated;
+revoke all on function public.cnc_approve_blueprint(uuid) from public, anon, authenticated;
 grant execute on function public.cnc_create_organization(text,text) to authenticated;
 grant execute on function public.cnc_create_job_with_blueprint(uuid,text,text,text,text,integer,jsonb) to authenticated;
 grant execute on function public.cnc_approve_blueprint(uuid) to authenticated;
+
+revoke all on table
+  public.cnc_organizations,
+  public.cnc_organization_members,
+  public.cnc_competency_definitions,
+  public.cnc_job_requisitions,
+  public.cnc_job_blueprints,
+  public.cnc_blueprint_competencies,
+  public.cnc_interview_sessions,
+  public.cnc_interview_turns,
+  public.cnc_evidence_records,
+  public.cnc_candidate_consents,
+  public.cnc_assessment_reports,
+  public.cnc_audit_events,
+  public.cnc_candidate_invitations
+from anon, authenticated;
 
 grant select, update on public.cnc_organizations to authenticated;
 grant select on public.cnc_organization_members to authenticated;
@@ -652,7 +678,7 @@ for select to authenticated
 using (
   candidate_user_id = auth.uid()
   or lower(candidate_email) = lower(coalesce(auth.jwt()->>'email',''))
-  or public.cnc_is_org_member(organization_id)
+  or private.cnc_is_org_member(organization_id)
 );
 grant select on public.cnc_candidate_invitations to authenticated;
 
@@ -673,7 +699,7 @@ declare
   v_email text := lower(trim(coalesce(p_candidate_email,'')));
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  if not public.cnc_has_org_role(p_organization_id,array['owner','admin','recruiter','hiring_manager']) then
+  if not private.cnc_has_org_role(p_organization_id,array['owner','admin','recruiter','hiring_manager']) then
     raise exception 'Insufficient organisation permissions';
   end if;
   if v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
@@ -930,7 +956,8 @@ begin
   from public.cnc_interview_turns t
   join public.cnc_interview_sessions s on s.id=t.session_id
   where t.id=p_turn_id and s.candidate_user_id=auth.uid() and s.status='in_progress'
-    and t.response_text is null;
+    and t.response_text is null
+    and now() < s.started_at + make_interval(secs => s.time_budget_seconds);
 
   if v_session_id is null then raise exception 'Open interview turn not found'; end if;
 
@@ -980,12 +1007,21 @@ begin
   if p_status not in ('insufficient','partial','demonstrated','not_demonstrated') then
     raise exception 'Invalid evidence status';
   end if;
-  if p_proficiency_level not between 1 and 4 then raise exception 'Proficiency level must be 1–4'; end if;
+  if p_status = 'insufficient' then
+    if p_proficiency_level is not null then
+      raise exception 'Insufficient evidence must not receive a proficiency level';
+    end if;
+  elsif p_proficiency_level is null or p_proficiency_level not between 1 and 4 then
+    raise exception 'Proficiency level must be 1–4 for scoreable evidence';
+  end if;
   if p_confidence is not null and (p_confidence < 0 or p_confidence > 1) then raise exception 'Confidence must be between 0 and 1'; end if;
   if char_length(trim(coalesce(p_summary,''))) not between 1 and 2000 then raise exception 'Evidence summary is required';
 
   select * into v_turn from public.cnc_interview_turns where id=p_turn_id;
   if v_turn.id is null or v_turn.response_text is null then raise exception 'Answered interview turn not found'; end if;
+  if v_turn.evaluation_status <> 'pending_review' then
+    raise exception 'This response is not awaiting reviewer evidence';
+  end if;
   if v_turn.transcript_confidence is not null and v_turn.transcript_confidence < 0.72 then
     raise exception 'Transcript confidence is too low; the candidate must clarify the response first';
   end if;
@@ -1027,12 +1063,12 @@ begin
 end;
 $$;
 
-revoke all on function public.cnc_create_candidate_invitation(uuid,uuid,uuid,text,text,timestamptz) from public;
-revoke all on function public.cnc_accept_candidate_invitation(text,text) from public;
-revoke all on function public.cnc_start_candidate_interview(uuid) from public;
-revoke all on function public.cnc_create_interview_turn(uuid,text,text,text,integer,jsonb) from public;
-revoke all on function public.cnc_submit_interview_response(uuid,text,numeric) from public;
-revoke all on function public.cnc_record_reviewer_evidence(uuid,text,integer,numeric,text,text,text) from public;
+revoke all on function public.cnc_create_candidate_invitation(uuid,uuid,uuid,text,text,timestamptz) from public, anon, authenticated;
+revoke all on function public.cnc_accept_candidate_invitation(text,text) from public, anon, authenticated;
+revoke all on function public.cnc_start_candidate_interview(uuid) from public, anon, authenticated;
+revoke all on function public.cnc_create_interview_turn(uuid,text,text,text,integer,jsonb) from public, anon, authenticated;
+revoke all on function public.cnc_submit_interview_response(uuid,text,numeric) from public, anon, authenticated;
+revoke all on function public.cnc_record_reviewer_evidence(uuid,text,integer,numeric,text,text,text) from public, anon, authenticated;
 
 grant execute on function public.cnc_create_candidate_invitation(uuid,uuid,uuid,text,text,timestamptz) to authenticated;
 grant execute on function public.cnc_accept_candidate_invitation(text,text) to authenticated;
@@ -1072,5 +1108,5 @@ begin
 end;
 $$;
 
-revoke all on function public.cnc_complete_candidate_interview(uuid) from public;
+revoke all on function public.cnc_complete_candidate_interview(uuid) from public, anon, authenticated;
 grant execute on function public.cnc_complete_candidate_interview(uuid) to authenticated;
