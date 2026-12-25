@@ -109,6 +109,24 @@ test("adaptive controller asks for transcript clarification before evaluation", 
   assert.equal(action.reason, "low_transcript_confidence");
 });
 
+test("adaptive controller waits for reviewer evidence instead of repeating a question", () => {
+  const action = selectNextAction({
+    blueprint: makeBlueprint(),
+    turns: [{
+      turnNumber: 1,
+      competencyCode: "java_programming",
+      prompt: "Explain a Java class design.",
+      responseText: "A Java class groups state and behaviour.",
+      transcriptConfidence: 0.96,
+      evaluationStatus: "pending_review"
+    }],
+    evidence: [],
+    session: {status:"in_progress",startedAt:Date.now(),timeBudgetSeconds:2400,maxTurns:12}
+  });
+  assert.equal(action.type, "await_evaluation");
+  assert.equal(action.reason, "response_waiting_for_evidence_review");
+});
+
 test("adaptive controller completes when time or turn budget is exhausted", () => {
   const blueprint = makeBlueprint();
   const byTime = selectNextAction({
