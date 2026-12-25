@@ -267,6 +267,15 @@ npm run dev
 
 Open `http://localhost:5175`.
 
+#### Start services using VS Code tasks
+
+The repository includes `.vscode/tasks.json`. Open the repository root in VS Code, choose **Terminal → Run Task**, and start these three tasks in separate terminals:
+- `CrackNCode: Backend API (port 5000)`
+- `CrackNCode: Company Portal (port 5174)`
+- `CrackNCode: Employee Portal (port 5175)`
+
+Complete the `.env` setup in all three folders before starting the tasks.
+
 #### How the two sides work
 
 1. A company signs in to the company portal and creates a private company workspace.
