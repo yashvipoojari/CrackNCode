@@ -182,17 +182,21 @@ The enterprise redevelopment is being built on the separate branch `redevelopmen
 - Deterministic adaptive controller: `backend/v2/domain/adaptive-interview.js`
 - Authenticated enterprise API: `/api/v2`
 - Company workspace and job blueprint review: `/enterprise`
+- Candidate invitation/consent: `/candidate/invite/:token`
+- Voice-first candidate interview: `/candidate/interview/:sessionId`
+- Recruiter evidence-review queue: available to owner/admin/hiring-manager/reviewer roles in `/enterprise`
+- Candidate session APIs and adaptive next-action controller: `/api/v2/interviews/*`
 - Non-destructive Supabase schema: `backend/database/migrations/001_enterprise_adaptive_foundation.sql`
 
 ### Local setup for the v2 workspace
 
 1. Apply the SQL migration to a **development Supabase project first** using the Supabase SQL Editor. Review the migration before applying it; it creates new `cnc_*` tables and does not delete or rewrite the existing application tables.
-2. Configure the backend with `SUPABASE_URL` and `SUPABASE_ANON_KEY`. These are the project URL and public anon/publishable key; do not use a service-role key.
-3. Configure the frontend with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and optionally `VITE_API_URL=http://localhost:5000`.
+2. Copy `backend/.env.v2.example` to your local backend environment file and set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `FRONTEND_URL`, and `CANDIDATE_APP_URL`. Use the same project URL/public anon-or-publishable key as the frontend. Never use a service-role key for this v2 user-scoped API.
+3. Configure the frontend with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_URL=http://localhost:5000` (see `frontend/.env.v2.example`).
 4. Start the backend and frontend in separate terminals.
 5. Sign in and open `http://localhost:5173/enterprise`.
 
-The initial job analyser uses deterministic role templates and keywords. It creates a **draft** blueprint and explicitly requires hiring-manager review. It does not claim to perform AI-based competency scoring. The adaptive controller is deterministic and tested independently; connecting a validated evaluator and streaming voice provider is a later phase.
+The initial job analyser uses deterministic role templates and keywords. It creates a **draft** blueprint and explicitly requires hiring-manager review. It does not claim to perform AI-based competency scoring. The adaptive controller is deterministic and tested independently. The candidate voice UI currently uses browser speech recognition/synthesis with editable captions; a production streaming voice provider and automated, validated AI evaluator remain later integrations. Until an evaluator is configured, candidate responses enter a human evidence-review queue and the next adaptive question waits for reviewer evidence.
 
 ### Tests
 
