@@ -563,6 +563,15 @@ create policy cnc_audit_read on public.cnc_audit_events
 for select to authenticated
 using (organization_id is not null and public.cnc_has_org_role(organization_id,array['owner','admin','auditor']));
 
+revoke all on function public.cnc_is_org_member(uuid) from public;
+revoke all on function public.cnc_has_org_role(uuid,text[]) from public;
+revoke all on function public.cnc_can_access_session(uuid) from public;
+revoke all on function public.cnc_can_manage_blueprint(uuid) from public;
+grant execute on function public.cnc_is_org_member(uuid) to authenticated;
+grant execute on function public.cnc_has_org_role(uuid,text[]) to authenticated;
+grant execute on function public.cnc_can_access_session(uuid) to authenticated;
+grant execute on function public.cnc_can_manage_blueprint(uuid) to authenticated;
+
 revoke all on function public.cnc_create_organization(text,text) from public;
 revoke all on function public.cnc_create_job_with_blueprint(uuid,text,text,text,text,integer,jsonb) from public;
 revoke all on function public.cnc_approve_blueprint(uuid) from public;
