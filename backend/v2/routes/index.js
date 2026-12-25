@@ -782,6 +782,239 @@ router.get("/interviews/:sessionId/report", async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+
+/* -------------------------------------------------------------------------- */
+/* Company portal: job description ownership, publishing and applicant review */
+/* -------------------------------------------------------------------------- */
+
+router.get("/organizations/:organizationId/jobs/:jobId", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","recruiter","hiring_manager","reviewer","auditor"]);
+    const jobs = await client.select("cnc_job_requisitions", {
+      select: "id,organization_id,title,job_family,description,seniority,employment_type,location,status,created_at,updated_at",
+      id: "eq." + req.params.jobId,
+      organization_id: "eq." + req.params.organizationId,
+      limit: "1"
+    });
+    if (!jobs?.length) return res.status(404).json({ error: "Job requisition not found." });
+
+    const blueprints = await client.select("cnc_job_blueprints", {
+      select: "id,version,status,time_budget_seconds,max_turns,created_at,approved_at",
+      job_id: "eq." + req.params.jobId,
+      order: "version.desc",
+      limit: "1"
+    });
+    let competencies = [];
+    if (blueprints?.length) {
+      const rows = await client.select("cnc_blueprint_competencies", {
+        select: "id,importance,minimum_level,weight,assessment_methods,evidence_criteria,question_seeds,sort_order,competency:cnc_competency_definitions(code,name,job_family,description)",
+        blueprint_id: "eq." + blueprints[0].id,
+        order: "sort_order.asc"
+      });
+      competencies = (rows || []).map(item => ({
+        code: item.competency?.code,
+        name: item.competency?.name,
+        importance: item.importance,
+        minimumLevel: item.minimum_level,
+        weight: Number(item.weight),
+        assessmentMethods: item.assessment_methods || [],
+        evidenceCriteria: item.evidence_criteria || [],
+        questionSeeds: item.question_seeds || {},
+        sortOrder: item.sort_order
+      })).filter(item => item.code);
+    }
+
+    const applications = await client.select("cnc_job_applications", {
+      select: "id",
+      job_id: "eq." + req.params.jobId,
+      status: "not.eq.withdrawn"
+    });
+
+    res.json({
+      job: jobs[0],
+      blueprint: blueprints?.[0] || null,
+      competencies,
+      applicationCount: applications?.length || 0
+    });
+  } catch (error) { next(error); }
+});
+
+router.put("/organizations/:organizationId/jobs/:jobId", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","recruiter","hiring_manager"]);
+    const title = String(req.body?.title || "").trim();
+    const description = String(req.body?.description || "").trim();
+    const jobFamily = req.body?.jobFamily;
+    const seniority = req.body?.seniority || "entry";
+    const employmentType = req.body?.employmentType || "full_time";
+    const location = String(req.body?.location || "").trim();
+    const timeBudgetSeconds = Number(req.body?.timeBudgetSeconds || 2700);
+
+    if (title.length < 2 || title.length > 160) return res.status(400).json({ error: "Job title must be 2–160 characters." });
+    if (description.length < 40 || description.length > 30000) return res.status(400).json({ error: "Job description must be 40–30,000 characters." });
+    if (!["technology","business"].includes(jobFamily)) return res.status(400).json({ error: "Job family must be technology or business." });
+    if (!["full_time","part_time","contract","internship","temporary"].includes(employmentType)) return res.status(400).json({ error: "Unsupported employment type." });
+    if (!Number.isInteger(timeBudgetSeconds) || timeBudgetSeconds < 300 || timeBudgetSeconds > 10800) return res.status(400).json({ error: "Interview time budget must be 5–180 minutes." });
+
+    const competencies = validateBlueprint({ competencies: req.body?.competencies });
+    const result = await client.rpc("cnc_update_job_with_blueprint", {
+      p_organization_id: req.params.organizationId,
+      p_job_id: req.params.jobId,
+      p_title: title,
+      p_job_family: jobFamily,
+      p_description: description,
+      p_seniority: seniority,
+      p_employment_type: employmentType,
+      p_location: location,
+      p_time_budget_seconds: timeBudgetSeconds,
+      p_competencies: competencies
+    });
+    res.json({ result, message: "Job updated. The new assessment blueprint must be approved before republishing." });
+  } catch (error) { next(error); }
+});
+
+router.post("/organizations/:organizationId/jobs/:jobId/publish", async (req, res, next) => {
+  try {
+    const result = await clientFor(req).rpc("cnc_publish_job", {
+      p_organization_id: req.params.organizationId,
+      p_job_id: req.params.jobId
+    });
+    res.json({ result });
+  } catch (error) { next(error); }
+});
+
+router.post("/organizations/:organizationId/jobs/:jobId/status", async (req, res, next) => {
+  try {
+    const result = await clientFor(req).rpc("cnc_set_job_status", {
+      p_organization_id: req.params.organizationId,
+      p_job_id: req.params.jobId,
+      p_status: req.body?.status
+    });
+    res.json({ result });
+  } catch (error) { next(error); }
+});
+
+router.get("/organizations/:organizationId/applications", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","recruiter","hiring_manager","reviewer"]);
+    const query = {
+      select: "id,job_id,candidate_user_id,candidate_email,cover_note,status,company_note,reviewed_at,created_at,job:cnc_job_requisitions(id,title,job_family,status)",
+      organization_id: "eq." + req.params.organizationId,
+      order: "created_at.desc",
+      limit: "300"
+    };
+    if (req.query.jobId) query.job_id = "eq." + req.query.jobId;
+    res.json({ applications: await client.select("cnc_job_applications", query) || [] });
+  } catch (error) { next(error); }
+});
+
+router.post("/organizations/:organizationId/applications/:applicationId/status", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","recruiter","hiring_manager"]);
+    const found = await client.select("cnc_job_applications", {
+      select: "id,organization_id",
+      id: "eq." + req.params.applicationId,
+      organization_id: "eq." + req.params.organizationId,
+      limit: "1"
+    });
+    if (!found?.length) return res.status(404).json({ error: "Application not found in this organisation." });
+    const status = req.body?.status;
+    const result = await client.rpc("cnc_update_application_status", {
+      p_application_id: req.params.applicationId,
+      p_status: status,
+      p_company_note: String(req.body?.companyNote || "")
+    });
+    res.json({ result });
+  } catch (error) { next(error); }
+});
+
+/* -------------------------------------------------------------------------- */
+/* Employee portal: published job descriptions and personal applications      */
+/* -------------------------------------------------------------------------- */
+
+router.get("/employee/jobs", async (req, res, next) => {
+  try {
+    const client = clientFor(req);
+    const rows = await client.select("cnc_job_requisitions", {
+      select: "id,title,job_family,description,seniority,employment_type,location,created_at,organization_id",
+      status: "eq.open",
+      order: "created_at.desc",
+      limit: "200"
+    });
+    const needle = String(req.query.q || "").trim().toLowerCase();
+    const family = String(req.query.family || "").trim();
+    const jobs = (rows || []).filter(job => {
+      const searchable = [job.title,job.job_family,job.seniority,job.location,job.description].join(" ").toLowerCase();
+      return (!needle || searchable.includes(needle)) && (!family || family === "all" || job.job_family === family);
+    });
+    res.json({ jobs });
+  } catch (error) { next(error); }
+});
+
+router.get("/employee/jobs/:jobId", async (req, res, next) => {
+  try {
+    const client = clientFor(req);
+    const rows = await client.select("cnc_job_requisitions", {
+      select: "id,title,job_family,description,seniority,employment_type,location,status,created_at,organization_id",
+      id: "eq." + req.params.jobId,
+      status: "eq.open",
+      limit: "1"
+    });
+    if (!rows?.length) return res.status(404).json({ error: "This job is not currently available." });
+    const [applications, currentBlueprints] = await Promise.all([
+      client.select("cnc_job_applications", {
+        select: "id,status,created_at",
+        job_id: "eq." + req.params.jobId,
+        candidate_user_id: "eq." + req.supabaseUser.id,
+        limit: "1"
+      }),
+      client.select("cnc_job_blueprints", {
+        select: "version,status",
+        job_id: "eq." + req.params.jobId,
+        order: "version.desc",
+        limit: "1"
+      })
+    ]);
+    res.json({
+      job: rows[0],
+      assessmentVersion: currentBlueprints?.[0]?.version || null,
+      application: applications?.[0] || null
+    });
+  } catch (error) { next(error); }
+});
+
+router.post("/employee/jobs/:jobId/apply", async (req, res, next) => {
+  try {
+    const result = await clientFor(req).rpc("cnc_apply_to_job", {
+      p_job_id: req.params.jobId,
+      p_cover_note: String(req.body?.coverNote || "")
+    });
+    res.status(201).json({ result });
+  } catch (error) { next(error); }
+});
+
+router.get("/employee/applications", async (req, res, next) => {
+  try {
+    const applications = await clientFor(req).select("cnc_job_applications", {
+      select: "id,job_id,candidate_email,cover_note,status,company_note,created_at,updated_at,job:cnc_job_requisitions(id,title,job_family,location,employment_type,status)",
+      candidate_user_id: "eq." + req.supabaseUser.id,
+      order: "created_at.desc",
+      limit: "200"
+    });
+    res.json({ applications: applications || [] });
+  } catch (error) { next(error); }
+});
+
+router.post("/employee/applications/:applicationId/withdraw", async (req, res, next) => {
+  try {
+    const result = await clientFor(req).rpc("cnc_withdraw_job_application", {
+      p_application_id: req.params.applicationId
+    });
+    res.json({ result });
+  } catch (error) { next(error); }
+});
+
+
 router.use((error, req, res, next) => {
   const status = Number(error.status) || 500;
   if (status >= 500) console.error("[api/v2]", error.message);
