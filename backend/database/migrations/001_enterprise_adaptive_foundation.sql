@@ -936,7 +936,11 @@ begin
   set response_text=trim(p_response_text),
       transcript_confidence=p_transcript_confidence,
       answered_at=now(),
-      evaluation_status='pending_review'
+      evaluation_status=case
+        when p_transcript_confidence is not null and p_transcript_confidence < 0.72
+          then 'not_evaluable'
+        else 'pending_review'
+      end
   where id=p_turn_id;
 
   return jsonb_build_object('turn_id',p_turn_id,'evaluation_status','pending_review');
@@ -973,6 +977,9 @@ begin
 
   select * into v_turn from public.cnc_interview_turns where id=p_turn_id;
   if v_turn.id is null or v_turn.response_text is null then raise exception 'Answered interview turn not found'; end if;
+  if v_turn.transcript_confidence is not null and v_turn.transcript_confidence < 0.72 then
+    raise exception 'Transcript confidence is too low; the candidate must clarify the response first';
+  end if;
   select * into v_session from public.cnc_interview_sessions where id=v_turn.session_id;
   if v_session.id is null then raise exception 'Interview session not found'; end if;
 
