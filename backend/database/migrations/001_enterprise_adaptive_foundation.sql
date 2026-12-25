@@ -500,10 +500,16 @@ with check (public.cnc_has_org_role(organization_id,array['owner','admin','recru
 drop policy if exists cnc_blueprints_read on public.cnc_job_blueprints;
 create policy cnc_blueprints_read on public.cnc_job_blueprints
 for select to authenticated
-using (exists (
- select 1 from public.cnc_job_requisitions j
- where j.id = job_id and public.cnc_is_org_member(j.organization_id)
-));
+using (
+  exists (
+    select 1 from public.cnc_job_requisitions j
+    where j.id = job_id and public.cnc_is_org_member(j.organization_id)
+  )
+  or exists (
+    select 1 from public.cnc_interview_sessions s
+    where s.blueprint_id = id and s.candidate_user_id = auth.uid()
+  )
+);
 
 drop policy if exists cnc_blueprints_update on public.cnc_job_blueprints;
 create policy cnc_blueprints_update on public.cnc_job_blueprints
@@ -514,13 +520,19 @@ with check (public.cnc_can_manage_blueprint(id));
 drop policy if exists cnc_blueprint_competencies_read on public.cnc_blueprint_competencies;
 create policy cnc_blueprint_competencies_read on public.cnc_blueprint_competencies
 for select to authenticated
-using (exists (
- select 1 from public.cnc_job_blueprints b
- where b.id = blueprint_id and exists (
-  select 1 from public.cnc_job_requisitions j
-  where j.id = b.job_id and public.cnc_is_org_member(j.organization_id)
- )
-));
+using (
+  exists (
+    select 1 from public.cnc_job_blueprints b
+    where b.id = blueprint_id and exists (
+      select 1 from public.cnc_job_requisitions j
+      where j.id = b.job_id and public.cnc_is_org_member(j.organization_id)
+    )
+  )
+  or exists (
+    select 1 from public.cnc_interview_sessions s
+    where s.blueprint_id = blueprint_id and s.candidate_user_id = auth.uid()
+  )
+);
 
 drop policy if exists cnc_blueprint_competencies_manage on public.cnc_blueprint_competencies;
 create policy cnc_blueprint_competencies_manage on public.cnc_blueprint_competencies
@@ -970,3 +982,33 @@ grant execute on function public.cnc_start_candidate_interview(uuid) to authenti
 grant execute on function public.cnc_create_interview_turn(uuid,text,text,text,integer,jsonb) to authenticated;
 grant execute on function public.cnc_submit_interview_response(uuid,text,numeric) to authenticated;
 grant execute on function public.cnc_record_reviewer_evidence(uuid,text,integer,numeric,text,text,text) to authenticated;
+
+create or replace function public.cnc_complete_candidate_interview(p_session_id uuid)
+returns jsonb
+language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_org_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+
+  update public.cnc_interview_sessions
+  set status='completed',completed_at=now(),updated_at=now()
+  where id=p_session_id and candidate_user_id=auth.uid() and status='in_progress'
+  returning organization_id into v_org_id;
+
+  if v_org_id is null then raise exception 'Active interview session not found'; end if;
+
+  insert into public.cnc_audit_events(
+    organization_id,actor_user_id,action,resource_type,resource_id
+  ) values (
+    v_org_id,auth.uid(),'interview.completed','interview_session',p_session_id
+  );
+
+  return jsonb_build_object('session_id',p_session_id,'status','completed');
+end;
+$$;
+
+revoke all on function public.cnc_complete_candidate_interview(uuid) from public;
+grant execute on function public.cnc_complete_candidate_interview(uuid) to authenticated;
