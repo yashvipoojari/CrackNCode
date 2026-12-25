@@ -208,8 +208,10 @@ From the backend directory:
 npm test
 ```
 
-The GitHub Actions workflow `.github/workflows/enterprise-foundation.yml` runs backend domain tests and the frontend production build.
- 
+The GitHub Actions workflow `.github/workflows/enterprise-foundation.yml` runs backend domain tests, backend JavaScript syntax checks and the frontend production build.
+
+For Supabase validation, first apply the migration to a **separate development project**. Then run `backend/database/tests/enterprise-adaptive-smoke.sql` in that project's SQL Editor as a project admin. The script checks token-hash column permissions and exercises the technology interview/work-sample/report flow plus SAP Finance and Business Analyst work-sample provisioning. It ends with `ROLLBACK`, so its test organisation, jobs, candidates, sessions and reports are not retained.
+
 ## Project status
 
 CrackNCode is maintained as a full-stack project. The repository contains the frontend and backend source code; running it locally requires the external services and environment configuration described above.
