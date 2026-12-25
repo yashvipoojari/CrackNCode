@@ -116,6 +116,8 @@ export default function EnterpriseWorkspace() {
   const [organizationName, setOrganizationName] = useState("");
   const [jobs, setJobs] = useState([]);
   const [reviewQueue, setReviewQueue] = useState([]);
+  const [invitations, setInvitations] = useState([]);
+  const [interviews, setInterviews] = useState([]);
   const [inviteJobId, setInviteJobId] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteUrl, setInviteUrl] = useState("");
@@ -161,6 +163,20 @@ export default function EnterpriseWorkspace() {
     setReviewQueue(result.reviews || []);
   }, []);
 
+  const loadPipeline = useCallback(async (orgId) => {
+    if (!orgId) {
+      setInvitations([]);
+      setInterviews([]);
+      return;
+    }
+    const [invitationResult, interviewResult] = await Promise.all([
+      apiRequest(`/organizations/${orgId}/invitations`),
+      apiRequest(`/organizations/${orgId}/interviews`)
+    ]);
+    setInvitations(invitationResult.invitations || []);
+    setInterviews(interviewResult.interviews || []);
+  }, []);
+
   useEffect(() => {
     let active = true;
     (async () => {
@@ -178,12 +194,13 @@ export default function EnterpriseWorkspace() {
   useEffect(() => {
     if (!selectedOrgId) return;
     loadJobs(selectedOrgId).catch(e => setError(e.message || "Could not load jobs."));
+    loadPipeline(selectedOrgId).catch(e => setError(e.message || "Could not load hiring pipeline."));
     if (["owner","admin","hiring_manager","reviewer"].includes(selectedOrganization?.role)) {
       loadReviewQueue(selectedOrgId).catch(e => setError(e.message || "Could not load the reviewer queue."));
     } else {
       setReviewQueue([]);
     }
-  }, [selectedOrgId, loadJobs, loadReviewQueue, selectedOrganization?.role]);
+  }, [selectedOrgId, loadJobs, loadReviewQueue, loadPipeline, selectedOrganization?.role]);
 
   async function createOrganization(event) {
     event.preventDefault();
@@ -307,6 +324,60 @@ export default function EnterpriseWorkspace() {
   async function refreshReviewQueue() {
     await loadReviewQueue(selectedOrgId);
     setNotice("Evidence review saved. The candidate can now request the next adaptive question.");
+  }
+
+  async function generateReport(sessionId) {
+    setError("");
+    setNotice("");
+    setWorking(true);
+    try {
+      const result = await apiRequest(`/organizations/${selectedOrgId}/interviews/${sessionId}/report/generate`, {
+        method: "POST",
+        body: "{}"
+      });
+      await loadPipeline(selectedOrgId);
+      setNotice(`Evidence report generated as draft: ${result.report?.report_id || "ready for review"}.`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function reviewReport(reportId) {
+    setError("");
+    setNotice("");
+    setWorking(true);
+    try {
+      await apiRequest(`/organizations/${selectedOrgId}/reports/${reportId}/review`, {
+        method: "POST",
+        body: "{}"
+      });
+      await loadPipeline(selectedOrgId);
+      setNotice("Report reviewed. A hiring manager can now release it to the candidate.");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function releaseReport(reportId) {
+    setError("");
+    setNotice("");
+    setWorking(true);
+    try {
+      await apiRequest(`/organizations/${selectedOrgId}/reports/${reportId}/release`, {
+        method: "POST",
+        body: "{}"
+      });
+      await loadPipeline(selectedOrgId);
+      setNotice("Evidence report released to the candidate.");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setWorking(false);
+    }
   }
 
   async function approveBlueprint(blueprintId) {
@@ -470,6 +541,49 @@ export default function EnterpriseWorkspace() {
               )}
             </section>
           </div>
+          <section className="cnc-panel cnc-pipeline-panel">
+            <div className="cnc-section-number">04 / CANDIDATE PIPELINE</div>
+            <h2>Invitations and interviews</h2>
+            <p>Track invitation acceptance, assessment progress and evidence-report release for this organisation.</p>
+            <div className="cnc-pipeline-grid">
+              <div className="cnc-pipeline-column">
+                <h3>Candidate invitations</h3>
+                {!invitations.length ? <p className="cnc-pipeline-empty">No invitations have been sent.</p> : invitations.map(item => {
+                  const job = jobs.find(j => j.id === item.job_id);
+                  return (
+                    <article className="cnc-pipeline-item" key={item.id}>
+                      <strong>{item.candidate_email}</strong>
+                      <span>{job?.title || "Job requisition"}</span>
+                      <small>Expires {new Date(item.expires_at).toLocaleDateString()}</small>
+                      <span className={`cnc-pipeline-status status-${item.status}`}>{item.status.replaceAll("_"," ")}</span>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="cnc-pipeline-column">
+                <h3>Interview activity and reports</h3>
+                {!interviews.length ? <p className="cnc-pipeline-empty">Candidate interviews will appear here.</p> : interviews.map(item => (
+                  <article className="cnc-pipeline-item" key={item.id}>
+                    <strong>{item.candidateEmail || "Candidate account"}</strong>
+                    <span>{item.job?.title || "Job assessment"} · {item.status.replaceAll("_"," ")}</span>
+                    <small>{item.completed_at ? `Completed ${new Date(item.completed_at).toLocaleString()}` : `Started ${new Date(item.started_at).toLocaleString()}`}</small>
+                    {item.status === "completed" && !item.report && (
+                      <button className="cnc-secondary-button" disabled={working || !["owner","admin","hiring_manager","reviewer"].includes(selectedOrganization?.role)} onClick={()=>generateReport(item.id)}>Generate evidence report</button>
+                    )}
+                    {item.report && (
+                      <div className="cnc-report-actions">
+                        <span className={`cnc-pipeline-status status-${item.report.status}`}>{item.report.status} report</span>
+                        {item.report.status === "draft" && <button className="cnc-secondary-button" disabled={working || !["owner","admin","hiring_manager","reviewer"].includes(selectedOrganization?.role)} onClick={()=>reviewReport(item.report.id)}>Mark report reviewed</button>}
+                        {item.report.status === "reviewed" && <button className="cnc-primary-button" disabled={working || !["owner","admin","hiring_manager"].includes(selectedOrganization?.role)} onClick={()=>releaseReport(item.report.id)}>Release to candidate</button>}
+                        {item.report.status === "released" && <small className="cnc-approved-note">Candidate can now view the report.</small>}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
           <section className="cnc-panel cnc-review-queue-panel">
             <div className="cnc-section-number">03 / EVIDENCE REVIEW</div>
             <h2>Candidate responses awaiting review</h2>
