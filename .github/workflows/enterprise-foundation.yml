@@ -45,3 +45,37 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_ANON_KEY: test-public-anon-key
+
+  company-portal-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: company-portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: test-public-anon-key
+          VITE_API_URL: http://localhost:5000
+
+  employee-portal-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: employee-portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: test-public-anon-key
+          VITE_API_URL: http://localhost:5000
