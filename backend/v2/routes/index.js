@@ -421,6 +421,55 @@ router.post("/interviews/:sessionId/turns/:turnId/response", async (req, res, ne
   } catch (error) { next(error); }
 });
 
+
+router.get("/organizations/:organizationId/review-queue", async (req, res, next) => {
+  try {
+    const client = await requireOrgRole(req, ["owner","admin","hiring_manager","reviewer"]);
+    const sessions = await client.select("cnc_interview_sessions", {
+      select: "id,job_id,candidate_user_id,invitation_id,status,started_at",
+      organization_id: "eq." + req.params.organizationId,
+      status: "eq.in_progress",
+      order: "started_at.desc",
+      limit: "100"
+    });
+    const queue = [];
+    for (const session of sessions || []) {
+      const turns = await client.select("cnc_interview_turns", {
+        select: "id,turn_number,competency_code,question_type,prompt,response_text,transcript_confidence,answered_at",
+        session_id: "eq." + session.id,
+        evaluation_status: "eq.pending_review",
+        response_text: "not.is.null",
+        order: "turn_number.asc"
+      });
+      if (!turns?.length) continue;
+      const [jobs, invitations] = await Promise.all([
+        client.select("cnc_job_requisitions", {
+          select: "title,job_family",
+          id: "eq." + session.job_id,
+          limit: "1"
+        }),
+        session.invitation_id ? client.select("cnc_candidate_invitations", {
+          select: "candidate_email",
+          id: "eq." + session.invitation_id,
+          limit: "1"
+        }) : Promise.resolve([])
+      ]);
+      for (const turn of turns) {
+        queue.push({
+          sessionId: session.id,
+          candidateUserId: session.candidate_user_id,
+          candidateEmail: invitations?.[0]?.candidate_email || null,
+          jobTitle: jobs?.[0]?.title || "Job assessment",
+          jobFamily: jobs?.[0]?.job_family || null,
+          sessionStartedAt: session.started_at,
+          turn
+        });
+      }
+    }
+    res.json({ reviews: queue });
+  } catch (error) { next(error); }
+});
+
 router.post("/organizations/:organizationId/interviews/:sessionId/turns/:turnId/review", async (req, res, next) => {
   try {
     const client = await requireOrgRole(req, ["owner","admin","hiring_manager","reviewer"]);
