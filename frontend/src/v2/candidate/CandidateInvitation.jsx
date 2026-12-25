@@ -87,7 +87,7 @@ export default function CandidateInvitation() {
           <div className="cnc-candidate-notice">
             <strong>Sign in to continue</strong>
             <p>Use the same email address that received this invitation. Your invitation link will remain available after you sign in.</p>
-            <button className="cnc-candidate-primary" onClick={() => navigate("/")}>Go to sign in</button>
+            <button className="cnc-candidate-primary" onClick={() => navigate(`/?redirect=${encodeURIComponent(`/candidate/invite/${token}`)}`)}>Go to sign in</button>
           </div>
         ) : invitation ? (
           <div className="cnc-candidate-ready">
